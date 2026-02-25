@@ -1,0 +1,260 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "Initialize React project and install core dependencies",
+        "description": "Set up the React application foundation with all required packages for 3D rendering and animations",
+        "details": "Execute the following commands:\n```bash\nnpx create-react-app portfolio-3d\ncd portfolio-3d\nnpm install three @types/three @react-three/fiber @react-three/drei @react-three/postprocessing gsap lucide-react tailwindcss postcss autoprefixer\nnpx tailwindcss init -p\n```\n\nConfigure tailwind.css in src/index.css:\n```css\n@tailwind base;\n@tailwind components;\n@tailwind utilities;\n```\n\nUpdate tailwind.config.js:\n```js\nmodule.exports = {\n  content: ['./src/**/*.{js,jsx,ts,tsx}'],\n  theme: { extend: {} },\n  plugins: [],\n}\n```\n\nProject structure:\n- src/components/ (for Experience.jsx, Overlay.jsx)\n- public/models/ (for GLTF files)\n- src/App.js (main canvas setup)",
+        "testStrategy": "Verify successful installation by running `npm start` and ensuring the React app launches without errors. Check package.json to confirm all dependencies are listed with correct versions (three ^0.160.0, @react-three/fiber ^8.15.0, @react-three/drei ^9.96.0, gsap ^3.12.0, tailwindcss ^3.4.0)",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:01:42.291Z"
+      },
+      {
+        "id": "2",
+        "title": "Create base App.js with Canvas and ScrollControls setup",
+        "description": "Implement the main application structure with Three.js Canvas, camera configuration, and scroll-based navigation for 5 scenes",
+        "details": "Create src/App.js:\n```jsx\nimport React from 'react';\nimport { Canvas } from '@react-three/fiber';\nimport { ScrollControls, Scroll } from '@react-three/drei';\nimport { Experience } from './components/Experience';\nimport { Overlay } from './components/Overlay';\n\nfunction App() {\n  return (\n    <div className=\"h-screen w-full bg-[#050a05]\">\n      <Canvas \n        camera={{ position: [0, 2, 5], fov: 45 }}\n        gl={{ antialias: true, alpha: false }}\n      >\n        <color attach=\"background\" args={['#050a05']} />\n        <ambientLight intensity={0.5} />\n        <directionalLight position={[10, 10, 5]} intensity={1} />\n        \n        <ScrollControls pages={5} damping={0.3}>\n          <Experience />\n          <Scroll html>\n            <Overlay />\n          </Scroll>\n        </ScrollControls>\n      </Canvas>\n    </div>\n  );\n}\n\nexport default App;\n```\n\nKey parameters:\n- camera.fov: 45 degrees for natural perspective\n- pages: 5 (one per scene)\n- damping: 0.3 for smooth scroll interpolation",
+        "testStrategy": "Run the app and verify: (1) Canvas renders with dark background color #050a05, (2) No console errors about missing components, (3) Camera is positioned at [0, 2, 5], (4) ScrollControls accepts scroll input (test with mouse wheel)",
+        "priority": "high",
+        "dependencies": [
+          "1"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:02:24.085Z"
+      },
+      {
+        "id": "3",
+        "title": "Implement Experience.jsx with scroll-driven camera animation",
+        "description": "Create the 3D scene controller that animates camera movement through the prehistoric forest based on scroll position",
+        "details": "Create src/components/Experience.jsx:\n```jsx\nimport { useScroll } from '@react-three/drei';\nimport { useFrame } from '@react-three/fiber';\nimport { useRef } from 'react';\nimport * as THREE from 'three';\n\nexport const Experience = () => {\n  const scroll = useScroll();\n  const group = useRef();\n\n  useFrame((state) => {\n    const offset = scroll.offset; // 0-1 normalized scroll position\n    \n    // Forward movement through scenes\n    state.camera.position.z = 5 - offset * 20;\n    \n    // Vertical undulation for organic feel\n    state.camera.position.y = 2 + Math.sin(offset * Math.PI) * 2;\n    \n    // Horizontal sway (subtle)\n    state.camera.position.x = Math.sin(offset * Math.PI * 0.5) * 0.5;\n    \n    // Look-at target follows camera\n    state.camera.lookAt(0, 0, -offset * 20);\n  });\n\n  return (\n    <group ref={group}>\n      {/* Terrain plane */}\n      <mesh rotation-x={-Math.PI / 2} position={[0, -1, 0]} receiveShadow>\n        <planeGeometry args={[100, 100]} />\n        <meshStandardMaterial color=\"#1a2e1a\" roughness={0.8} />\n      </mesh>\n      \n      {/* Fog for depth */}\n      <fog attach=\"fog\" args={['#050a05', 5, 15]} />\n    </group>\n  );\n};\n```\n\nAnimation logic:\n- offset determines position in scroll timeline (0 = start, 1 = end)\n- Z-axis: moves camera forward 20 units total\n- Y-axis: sine wave creates gentle rise/fall\n- X-axis: subtle horizontal sway",
+        "testStrategy": "Test scroll interaction: (1) Scroll down slowly and observe camera moving forward smoothly, (2) Verify vertical oscillation follows sine curve, (3) Check fog effect creates depth perception, (4) Ensure no jittering or frame drops (60fps target), (5) Test on both mouse wheel and trackpad scroll",
+        "priority": "high",
+        "dependencies": [
+          "2"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:05:29.218Z"
+      },
+      {
+        "id": "4",
+        "title": "Build Overlay.jsx with all 5 portfolio content sections",
+        "description": "Create HTML overlay component containing all portfolio information across 5 full-screen sections with Tailwind styling",
+        "details": "Create src/components/Overlay.jsx:\n```jsx\nexport const Overlay = () => {\n  return (\n    <div className=\"w-screen font-sans\">\n      {/* Scene 1: Introduction */}\n      <section className=\"h-screen flex flex-col justify-center p-12 text-white\">\n        <h1 className=\"text-6xl font-bold mb-4 animate-fade-in\">안녕하세요, 김준형입니다.</h1>\n        <p className=\"text-xl opacity-80\">공룡처럼 거대하고 단단한 개발자</p>\n      </section>\n\n      {/* Scene 2: Work Experience */}\n      <section className=\"h-screen flex flex-col justify-center p-12 text-white bg-black/20 backdrop-blur-sm\">\n        <h2 className=\"text-4xl font-bold mb-8\">Work (외주 경험)</h2>\n        <div className=\"grid grid-cols-2 gap-4\">\n          <div className=\"border border-white/30 p-4 rounded backdrop-blur-md\">앱 개발 외주 (UI/UX)</div>\n          <div className=\"border border-white/30 p-4 rounded backdrop-blur-md\">웹 자동화 봇 제작</div>\n        </div>\n      </section>\n\n      {/* Scene 3: Projects */}\n      <section className=\"h-screen flex flex-col justify-center p-12 text-white\">\n        <h2 className=\"text-4xl font-bold mb-8\">Projects</h2>\n        <ul className=\"space-y-4\">\n          <li className=\"text-lg\">🚀 개인 금융 관리 대시보드</li>\n          <li className=\"text-lg\">🎮 AI 기반 실시간 채팅 서비스</li>\n        </ul>\n      </section>\n\n      {/* Scene 4: Career Timeline */}\n      <section className=\"h-screen flex flex-col justify-center p-12 text-white bg-black/30\">\n        <h2 className=\"text-4xl font-bold mb-8\">Career</h2>\n        <div className=\"border-l-2 border-white/50 ml-4 pl-8 space-y-4\">\n          <p>2023 - 현재: OO 테크 시니어 개발자</p>\n          <p>2021 - 2022: XX 스타트업 리드 개발자</p>\n        </div>\n      </section>\n\n      {/* Scene 5: Education & Certifications */}\n      <section className=\"h-screen flex flex-col justify-center p-12 text-white\">\n        <h2 className=\"text-4xl font-bold mb-8\">Education & License</h2>\n        <p className=\"text-lg mb-2\">🎓 OO대학교 컴퓨터공학과 졸업</p>\n        <p className=\"text-lg\">🏆 정보처리기사 자격 취득</p>\n      </section>\n    </div>\n  );\n};\n```",
+        "testStrategy": "Visual inspection: (1) Each section occupies full viewport height, (2) Text is readable with white color on dark background, (3) Backdrop blur effects render correctly on sections 2 and 4, (4) Grid layout in Work section displays 2 columns, (5) Timeline border appears in Career section, (6) Test responsive behavior on 1920x1080 and 1366x768 resolutions",
+        "priority": "high",
+        "dependencies": [
+          "2"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:06:37.208Z"
+      },
+      {
+        "id": "5",
+        "title": "Source and integrate prehistoric 3D assets (GLTF models)",
+        "description": "Download CC0-licensed 3D models from Sketchfab and prepare them for integration into the scene",
+        "details": "Asset acquisition steps:\n1. Visit Sketchfab.com and search for CC0 (public domain) models:\n   - \"T-Rex\" or \"Tyrannosaurus\" (main dinosaur)\n   - \"Pterodactyl\" or \"Pteranodon\" (flying reptile)\n   - \"Palm trees\" or \"prehistoric plants\"\n   - \"Fern\" or \"cycad\" (ground vegetation)\n\n2. Download as GLTF (.glb preferred for single-file format)\n\n3. Optimize models using gltf-pipeline:\n```bash\nnpm install -g gltf-pipeline\ngltf-pipeline -i input.glb -o output.glb -d\n```\n\n4. Place optimized files in:\n```\npublic/models/\n  ├── trex.glb\n  ├── pterodactyl.glb\n  ├── palm_tree.glb\n  └── fern.glb\n```\n\n5. Create useGLTF loader hook in src/components/Models.jsx:\n```jsx\nimport { useGLTF } from '@react-three/drei';\n\nexport function TRex(props) {\n  const { scene } = useGLTF('/models/trex.glb');\n  return <primitive object={scene} {...props} />;\n}\n\nuseGLTF.preload('/models/trex.glb');\n```",
+        "testStrategy": "Validation: (1) Confirm all .glb files are under 5MB each after optimization, (2) Test loading models in isolation with <TRex position={[0,0,0]} />, (3) Verify no missing textures (check for pink/magenta materials), (4) Confirm models render at correct scale (adjust scale prop if needed), (5) Check browser console for 404 errors on model paths",
+        "priority": "medium",
+        "dependencies": [
+          "3"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "6",
+        "title": "Position 3D models across 5 scenes with thematic placement",
+        "description": "Strategically place dinosaur and vegetation models to match each scene's narrative (jungle entrance, waterfall, cave, cliff, plains)",
+        "details": "Update Experience.jsx to include positioned models:\n```jsx\nimport { TRex, Pterodactyl, PalmTree, Fern } from './Models';\n\nexport const Experience = () => {\n  // ... existing scroll logic ...\n\n  return (\n    <group ref={group}>\n      {/* Scene 1: Jungle Entrance */}\n      <PalmTree position={[-3, -1, -2]} scale={1.5} />\n      <PalmTree position={[4, -1, -3]} scale={1.2} />\n      <Fern position={[-1, -0.9, 0]} scale={0.8} />\n      \n      {/* Scene 2: Waterfall Area */}\n      <TRex position={[5, -1, -8]} rotation-y={Math.PI * 0.3} scale={0.7} />\n      <PalmTree position={[-4, -1, -10]} scale={1.8} />\n      \n      {/* Scene 3: Cave Interior */}\n      <mesh position={[0, 1, -15]} castShadow>\n        <sphereGeometry args={[0.3, 16, 16]} />\n        <meshStandardMaterial emissive=\"orange\" emissiveIntensity={2} />\n      </mesh>\n      \n      {/* Scene 4: Cliff */}\n      <Pterodactyl position={[2, 4, -20]} rotation-y={Math.PI * 0.5} scale={0.6} />\n      \n      {/* Scene 5: Plains */}\n      <Fern position={[1, -0.9, -25]} scale={1} />\n      <Fern position={[-2, -0.9, -26]} scale={0.9} />\n      \n      {/* Terrain and fog */}\n      <mesh rotation-x={-Math.PI / 2} position={[0, -1, 0]} receiveShadow>\n        <planeGeometry args={[100, 100]} />\n        <meshStandardMaterial color=\"#1a2e1a\" roughness={0.8} />\n      </mesh>\n      <fog attach=\"fog\" args={['#050a05', 5, 15]} />\n    </group>\n  );\n};\n```\n\nPositioning strategy:\n- Z-axis: spread models from 0 to -30 to cover all 5 scroll sections\n- X-axis: alternate left/right for visual variety\n- Scale: vary between 0.6-1.8 for depth perception",
+        "testStrategy": "Scroll through entire page and verify: (1) At least 2 models visible in each scene transition, (2) No model clipping through terrain, (3) T-Rex positioned at Scene 2 (-8 z-position), (4) Pterodactyl visible during Scene 4, (5) Models don't obstruct text readability, (6) Performance remains above 30fps with all models loaded",
+        "priority": "medium",
+        "dependencies": [
+          "5"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "7",
+        "title": "Implement advanced lighting system for atmospheric depth",
+        "description": "Add directional lights, spot lights, and ambient lighting to create dynamic prehistoric jungle atmosphere with realistic shadows",
+        "details": "Update Experience.jsx with enhanced lighting:\n```jsx\nexport const Experience = () => {\n  const scroll = useScroll();\n  const lightRef = useRef();\n\n  useFrame((state) => {\n    const offset = scroll.offset;\n    // ... existing camera animation ...\n    \n    // Dynamic light position follows camera\n    if (lightRef.current) {\n      lightRef.current.position.set(\n        Math.sin(offset * Math.PI) * 5,\n        8,\n        5 - offset * 20\n      );\n    }\n  });\n\n  return (\n    <group ref={group}>\n      {/* Main directional light (sunlight) */}\n      <directionalLight\n        ref={lightRef}\n        position={[10, 10, 5]}\n        intensity={1.2}\n        castShadow\n        shadow-mapSize={[2048, 2048]}\n        shadow-camera-far={50}\n        shadow-camera-left={-10}\n        shadow-camera-right={10}\n        shadow-camera-top={10}\n        shadow-camera-bottom={-10}\n      />\n      \n      {/* Ambient light for base visibility */}\n      <ambientLight intensity={0.3} color=\"#b8d4ff\" />\n      \n      {/* Scene 1: Misty entrance */}\n      <spotLight position={[0, 5, -2]} angle={0.3} penumbra={0.5} intensity={0.8} color=\"#88ff88\" />\n      \n      {/* Scene 3: Cave glow */}\n      <pointLight position={[0, 2, -15]} intensity={2} color=\"#ff6600\" distance={10} />\n      \n      {/* Scene 5: Sunset glow */}\n      <spotLight position={[-10, 3, -28]} angle={0.8} penumbra={1} intensity={1.5} color=\"#ff8844\" />\n      \n      {/* Models and terrain */}\n      {/* ... existing 3D content ... */}\n    </group>\n  );\n};\n```\n\nIn App.js, enable shadows:\n```jsx\n<Canvas shadows camera={{ position: [0, 2, 5], fov: 45 }}>\n```",
+        "testStrategy": "Visual validation: (1) Shadows appear under 3D models, (2) Scene 1 has greenish tint from spotLight, (3) Scene 3 shows orange glow from cave pointLight, (4) Scene 5 has warm sunset lighting, (5) No overly dark areas (ambient light prevents pure black), (6) Shadow quality is smooth not pixelated (2048x2048 map), (7) FPS impact is acceptable (<10fps drop)",
+        "priority": "medium",
+        "dependencies": [
+          "6"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:09:09.947Z"
+      },
+      {
+        "id": "8",
+        "title": "Add post-processing effects (Bloom and God Rays)",
+        "description": "Integrate @react-three/postprocessing to add cinematic effects enhancing the mystical prehistoric atmosphere",
+        "details": "Install dependency:\n```bash\nnpm install @react-three/postprocessing\n```\n\nCreate src/components/Effects.jsx:\n```jsx\nimport { EffectComposer, Bloom, DepthOfField, Vignette } from '@react-three/postprocessing';\nimport { BlendFunction } from 'postprocessing';\n\nexport const Effects = () => {\n  return (\n    <EffectComposer multisampling={8}>\n      {/* Bloom for glowing elements */}\n      <Bloom\n        intensity={0.5}\n        luminanceThreshold={0.9}\n        luminanceSmoothing={0.025}\n        blendFunction={BlendFunction.ADD}\n      />\n      \n      {/* Depth of field for focus effect */}\n      <DepthOfField\n        focusDistance={0.01}\n        focalLength={0.05}\n        bokehScale={3}\n      />\n      \n      {/* Vignette for cinematic look */}\n      <Vignette\n        offset={0.3}\n        darkness={0.5}\n        blendFunction={BlendFunction.NORMAL}\n      />\n    </EffectComposer>\n  );\n};\n```\n\nImport in App.js:\n```jsx\nimport { Effects } from './components/Effects';\n\n<ScrollControls pages={5} damping={0.3}>\n  <Experience />\n  <Effects />\n  <Scroll html><Overlay /></Scroll>\n</ScrollControls>\n```",
+        "testStrategy": "Effect verification: (1) Emissive materials (cave light at Scene 3) show visible bloom glow, (2) Vignette creates darker edges around viewport, (3) No significant performance degradation (target >30fps), (4) Bloom doesn't oversaturate white text, (5) Effects don't cause rendering artifacts or flickering, (6) Test with Effects component removed to compare visual difference",
+        "priority": "low",
+        "dependencies": [
+          "7"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:09:11.880Z"
+      },
+      {
+        "id": "9",
+        "title": "Create custom terrain geometry with height variation",
+        "description": "Replace flat plane with procedurally generated terrain using noise functions for realistic prehistoric landscape",
+        "details": "Create src/components/Terrain.jsx:\n```jsx\nimport { useMemo } from 'react';\nimport * as THREE from 'three';\n\nexport const Terrain = () => {\n  const geometry = useMemo(() => {\n    const geo = new THREE.PlaneGeometry(100, 100, 100, 100);\n    const positions = geo.attributes.position.array;\n    \n    // Apply Perlin-like noise for height variation\n    for (let i = 0; i < positions.length; i += 3) {\n      const x = positions[i];\n      const z = positions[i + 1];\n      \n      // Simple noise approximation\n      positions[i + 2] = Math.sin(x * 0.1) * Math.cos(z * 0.1) * 0.5 +\n                         Math.sin(x * 0.05) * 0.3;\n    }\n    \n    geo.computeVertexNormals();\n    return geo;\n  }, []);\n\n  return (\n    <mesh rotation-x={-Math.PI / 2} position={[0, -1, 0]} receiveShadow geometry={geometry}>\n      <meshStandardMaterial \n        color=\"#1a2e1a\" \n        roughness={0.9}\n        metalness={0.1}\n      />\n    </mesh>\n  );\n};\n```\n\nReplace plane in Experience.jsx:\n```jsx\nimport { Terrain } from './Terrain';\n\n<Terrain />\n```",
+        "testStrategy": "Terrain validation: (1) Visual inspection shows gentle hills and valleys, (2) No sharp/unrealistic spikes, (3) Height variation is between -0.5 and 1.0 units, (4) Vertex normals compute correctly (no flat shading artifacts), (5) Terrain doesn't cause models to float or sink, (6) Performance check: terrain rendering doesn't drop FPS below 30",
+        "priority": "low",
+        "dependencies": [
+          "6"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "10",
+        "title": "Integrate background audio with Howler.js",
+        "description": "Add ambient sound effects (jungle sounds, dinosaur calls) that respond to scroll position for immersive experience",
+        "details": "Install Howler.js:\n```bash\nnpm install howler\n```\n\nSource audio files (CC0 from freesound.org):\n- jungle_ambience.mp3 (looping background)\n- trex_roar.mp3 (triggered at Scene 2)\n- wind.mp3 (Scene 5 plains)\n\nCreate src/utils/SoundManager.js:\n```jsx\nimport { Howl } from 'howler';\n\nexport class SoundManager {\n  constructor() {\n    this.ambience = new Howl({\n      src: ['/sounds/jungle_ambience.mp3'],\n      loop: true,\n      volume: 0.3\n    });\n    \n    this.roar = new Howl({\n      src: ['/sounds/trex_roar.mp3'],\n      volume: 0.5\n    });\n    \n    this.wind = new Howl({\n      src: ['/sounds/wind.mp3'],\n      loop: true,\n      volume: 0.2\n    });\n  }\n  \n  playAmbience() { this.ambience.play(); }\n  stopAmbience() { this.ambience.stop(); }\n  \n  triggerRoar() { this.roar.play(); }\n  \n  fadeInWind() { this.wind.fade(0, 0.4, 2000); this.wind.play(); }\n}\n```\n\nUpdate Experience.jsx:\n```jsx\nimport { SoundManager } from '../utils/SoundManager';\n\nconst soundManager = new SoundManager();\nlet hasPlayedRoar = false;\n\nuseFrame((state) => {\n  const offset = scroll.offset;\n  \n  // Play ambience on first frame\n  if (!soundManager.ambience.playing()) {\n    soundManager.playAmbience();\n  }\n  \n  // Trigger roar at Scene 2 (offset ~0.25)\n  if (offset > 0.2 && offset < 0.3 && !hasPlayedRoar) {\n    soundManager.triggerRoar();\n    hasPlayedRoar = true;\n  }\n  \n  // Wind at Scene 5 (offset > 0.8)\n  if (offset > 0.8) {\n    soundManager.fadeInWind();\n  }\n  \n  // ... camera animation ...\n});\n```",
+        "testStrategy": "Audio testing: (1) Jungle ambience starts automatically on page load, (2) T-Rex roar plays once when scrolling into Scene 2, (3) Wind fades in smoothly at Scene 5, (4) Audio doesn't overlap jarringly, (5) Volume levels are balanced (ambience quieter than effects), (6) Add mute button in UI to verify toggle works, (7) Test autoplay policy compliance (may require user interaction first)",
+        "priority": "low",
+        "dependencies": [
+          "3"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "11",
+        "title": "Add loading screen with progress indicator",
+        "description": "Display loading progress for 3D models and assets before revealing the experience",
+        "details": "Create src/components/LoadingScreen.jsx:\n```jsx\nimport { Html, useProgress } from '@react-three/drei';\n\nexport const LoadingScreen = () => {\n  const { progress, active } = useProgress();\n  \n  return active ? (\n    <Html center>\n      <div className=\"flex flex-col items-center justify-center text-white\">\n        <div className=\"text-2xl font-bold mb-4\">공룡 시대로 이동 중...</div>\n        <div className=\"w-64 h-2 bg-gray-700 rounded-full overflow-hidden\">\n          <div \n            className=\"h-full bg-green-500 transition-all duration-300\"\n            style={{ width: `${progress}%` }}\n          />\n        </div>\n        <div className=\"mt-2 text-sm\">{progress.toFixed(0)}%</div>\n      </div>\n    </Html>\n  ) : null;\n};\n```\n\nWrap Experience in App.js:\n```jsx\nimport { Suspense } from 'react';\nimport { LoadingScreen } from './components/LoadingScreen';\n\n<ScrollControls pages={5} damping={0.3}>\n  <Suspense fallback={<LoadingScreen />}>\n    <Experience />\n  </Suspense>\n  {/* ... */}\n</ScrollControls>\n```",
+        "testStrategy": "Loading validation: (1) Progress bar appears on initial page load, (2) Percentage updates smoothly from 0-100%, (3) Loading screen disappears when all models loaded, (4) Korean text displays correctly (공룡 시대로 이동 중...), (5) Test with throttled network (Chrome DevTools > Network > Slow 3G) to see loading behavior, (6) Verify no FOUC (flash of unstyled content)",
+        "priority": "medium",
+        "dependencies": [
+          "6"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:06:39.278Z"
+      },
+      {
+        "id": "12",
+        "title": "Implement GSAP scroll animations for text elements",
+        "description": "Animate Overlay text sections with fade-in and slide effects synchronized to scroll position using GSAP ScrollTrigger",
+        "details": "Update Overlay.jsx with GSAP animations:\n```jsx\nimport { useEffect, useRef } from 'react';\nimport gsap from 'gsap';\nimport { ScrollTrigger } from 'gsap/ScrollTrigger';\n\ngsap.registerPlugin(ScrollTrigger);\n\nexport const Overlay = () => {\n  const section1Ref = useRef();\n  const section2Ref = useRef();\n  const section3Ref = useRef();\n  const section4Ref = useRef();\n  const section5Ref = useRef();\n  \n  useEffect(() => {\n    // Section 1: Fade in from top\n    gsap.fromTo(section1Ref.current.children, \n      { opacity: 0, y: -50 },\n      { opacity: 1, y: 0, duration: 1, stagger: 0.2 }\n    );\n    \n    // Section 2: Slide in from left\n    gsap.fromTo(section2Ref.current.querySelectorAll('.work-item'),\n      { opacity: 0, x: -100 },\n      { \n        opacity: 1, \n        x: 0, \n        duration: 0.8,\n        scrollTrigger: {\n          trigger: section2Ref.current,\n          start: 'top center',\n          end: 'bottom center',\n          scrub: 1\n        }\n      }\n    );\n    \n    // Section 3: Scale up\n    gsap.fromTo(section3Ref.current.querySelectorAll('li'),\n      { scale: 0.8, opacity: 0 },\n      {\n        scale: 1,\n        opacity: 1,\n        stagger: 0.2,\n        scrollTrigger: {\n          trigger: section3Ref.current,\n          start: 'top center',\n          toggleActions: 'play none none reverse'\n        }\n      }\n    );\n    \n    return () => ScrollTrigger.getAll().forEach(t => t.kill());\n  }, []);\n\n  return (\n    <div className=\"w-screen font-sans\">\n      <section ref={section1Ref} className=\"h-screen flex flex-col justify-center p-12 text-white\">\n        <h1 className=\"text-6xl font-bold mb-4\">안녕하세요, 김준형입니다.</h1>\n        <p className=\"text-xl opacity-80\">공룡처럼 거대하고 단단한 개발자</p>\n      </section>\n\n      <section ref={section2Ref} className=\"h-screen flex flex-col justify-center p-12 text-white bg-black/20 backdrop-blur-sm\">\n        <h2 className=\"text-4xl font-bold mb-8\">Work (외주 경험)</h2>\n        <div className=\"grid grid-cols-2 gap-4\">\n          <div className=\"work-item border p-4\">앱 개발 외주 (UI/UX)</div>\n          <div className=\"work-item border p-4\">웹 자동화 봇 제작</div>\n        </div>\n      </section>\n      \n      {/* ... sections 3-5 with refs ... */}\n    </div>\n  );\n};\n```",
+        "testStrategy": "Animation testing: (1) Section 1 text fades in on page load without scroll, (2) Section 2 work items slide in when scrolled into view, (3) Section 3 project items scale up with stagger effect, (4) Animations are smooth without jank, (5) ScrollTrigger markers (for debugging) align correctly with trigger points, (6) Reverse animations work when scrolling up, (7) No memory leaks (cleanup function kills ScrollTriggers)",
+        "priority": "medium",
+        "dependencies": [
+          "4"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:07:13.743Z"
+      },
+      {
+        "id": "13",
+        "title": "Add interactive hover effects on 3D models",
+        "description": "Implement onClick and onPointerOver events on dinosaur models to trigger animations or information popups",
+        "details": "Update Models.jsx with interaction handlers:\n```jsx\nimport { useState } from 'react';\nimport { useGLTF } from '@react-three/drei';\n\nexport function TRex(props) {\n  const { scene } = useGLTF('/models/trex.glb');\n  const [hovered, setHovered] = useState(false);\n  const [clicked, setClicked] = useState(false);\n  \n  return (\n    <primitive \n      object={scene.clone()} \n      {...props}\n      scale={clicked ? 0.8 : hovered ? 0.75 : 0.7}\n      onClick={() => {\n        setClicked(!clicked);\n        // Could trigger roar sound here\n      }}\n      onPointerOver={() => setHovered(true)}\n      onPointerOut={() => setHovered(false)}\n      style={{ cursor: hovered ? 'pointer' : 'auto' }}\n    />\n  );\n}\n```\n\nAdd HTML info popup in Experience.jsx:\n```jsx\nimport { Html } from '@react-three/drei';\n\n{clicked && (\n  <Html position={[5, 2, -8]} center>\n    <div className=\"bg-black/80 text-white p-4 rounded\">\n      <h3 className=\"font-bold\">Tyrannosaurus Rex</h3>\n      <p className=\"text-sm\">백악기 최강의 포식자</p>\n    </div>\n  </Html>\n)}\n```",
+        "testStrategy": "Interaction validation: (1) Cursor changes to pointer when hovering over T-Rex, (2) Model scales up slightly on hover, (3) Click toggles info popup display, (4) Popup HTML renders at correct world position, (5) Multiple clicks toggle popup on/off, (6) No console errors about pointer events, (7) Touch events work on mobile devices (test with Chrome DevTools mobile emulation)",
+        "priority": "low",
+        "dependencies": [
+          "6"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "14",
+        "title": "Optimize performance with LOD and frustum culling",
+        "description": "Implement Level of Detail (LOD) for distant models and ensure objects outside camera view are not rendered",
+        "details": "Create src/components/OptimizedModel.jsx:\n```jsx\nimport { useMemo } from 'react';\nimport { useGLTF } from '@react-three/drei';\nimport * as THREE from 'three';\n\nexport function OptimizedTRex(props) {\n  const { scene: highDetail } = useGLTF('/models/trex.glb');\n  const { scene: lowDetail } = useGLTF('/models/trex_low.glb'); // Lower poly version\n  \n  const lod = useMemo(() => {\n    const lodObject = new THREE.LOD();\n    lodObject.addLevel(highDetail.clone(), 0);   // 0-10 units: high detail\n    lodObject.addLevel(lowDetail.clone(), 10);   // 10-20 units: low detail\n    lodObject.addLevel(new THREE.Object3D(), 20); // 20+ units: invisible\n    return lodObject;\n  }, [highDetail, lowDetail]);\n  \n  return <primitive object={lod} {...props} />;\n}\n```\n\nEnable frustum culling in Experience.jsx:\n```jsx\n<mesh frustumCulled={true} /* ... */>\n```\n\nAdd performance monitoring:\n```jsx\nimport { Perf } from 'r3f-perf';\n\n// In Canvas (dev only)\n{process.env.NODE_ENV === 'development' && <Perf position=\"top-left\" />}\n```",
+        "testStrategy": "Performance verification: (1) Install r3f-perf and monitor FPS, (2) Check that distant models switch to lower detail (observe polygon count in Perf monitor), (3) Models behind camera don't render (check draw calls), (4) Target 60fps on high-end devices, 30fps minimum on mid-range, (5) Use Chrome DevTools Performance tab to profile rendering, (6) Test with 10+ models in scene to stress-test LOD system",
+        "priority": "medium",
+        "dependencies": [
+          "6"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:09:13.768Z"
+      },
+      {
+        "id": "15",
+        "title": "Add responsive design and mobile optimizations",
+        "description": "Ensure portfolio works on mobile devices with touch controls, reduced asset quality, and responsive text sizing",
+        "details": "Update App.js with mobile detection:\n```jsx\nimport { useEffect, useState } from 'react';\n\nfunction App() {\n  const [isMobile, setIsMobile] = useState(false);\n  \n  useEffect(() => {\n    setIsMobile(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent));\n  }, []);\n  \n  return (\n    <Canvas \n      shadows={!isMobile} // Disable shadows on mobile\n      dpr={isMobile ? [1, 1.5] : [1, 2]} // Lower pixel ratio\n      performance={{ min: 0.5 }} // Adaptive performance\n    >\n      {/* ... */}\n    </Canvas>\n  );\n}\n```\n\nUpdate Overlay.jsx with responsive text:\n```jsx\n<h1 className=\"text-4xl md:text-6xl font-bold mb-4\">\n  안녕하세요, 김준형입니다.\n</h1>\n<p className=\"text-lg md:text-xl opacity-80\">\n  공룡처럼 거대하고 단단한 개발자\n</p>\n```\n\nAdd touch gesture support:\n```jsx\nimport { useThree } from '@react-three/fiber';\n\nconst { gl } = useThree();\ngl.domElement.style.touchAction = 'pan-y'; // Allow vertical scroll\n```\n\nOptimize models for mobile:\n```jsx\nconst modelQuality = isMobile ? 'low' : 'high';\n<TRex src={`/models/trex_${modelQuality}.glb`} />\n```",
+        "testStrategy": "Mobile testing checklist: (1) Test on actual iOS and Android devices (iPhone 12+, Samsung Galaxy S21+), (2) Verify smooth scrolling with finger swipe, (3) Text is readable without zooming (minimum 16px base), (4) Page loads in under 5 seconds on 4G connection, (5) No horizontal scroll or layout breaks at 375px width, (6) FPS stays above 20 on mid-range mobile devices, (7) Touch targets (clickable models) are at least 44x44px, (8) Test in Chrome DevTools mobile emulation for various screen sizes",
+        "priority": "high",
+        "dependencies": [
+          "4",
+          "6",
+          "11"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:09:15.729Z"
+      },
+      {
+        "id": "16",
+        "title": "Implement scene-specific environment maps and skybox",
+        "description": "Add HDRI environment maps for realistic reflections and replace fog with dynamic skybox that changes per scene",
+        "details": "Install environment assets:\n```bash\n# Download CC0 HDRIs from polyhaven.com\n# Place in public/textures/:\n# - forest_dawn.hdr (Scene 1)\n# - waterfall.hdr (Scene 2)\n# - cave_interior.hdr (Scene 3)\n# - cliff_sunset.hdr (Scenes 4-5)\n```\n\nCreate src/components/DynamicEnvironment.jsx:\n```jsx\nimport { Environment, Sky } from '@react-three/drei';\nimport { useScroll } from '@react-three/drei';\nimport { useFrame } from '@react-three/fiber';\nimport { useState } from 'react';\n\nexport const DynamicEnvironment = () => {\n  const scroll = useScroll();\n  const [envMap, setEnvMap] = useState('/textures/forest_dawn.hdr');\n  \n  useFrame(() => {\n    const offset = scroll.offset;\n    \n    if (offset < 0.2) {\n      setEnvMap('/textures/forest_dawn.hdr');\n    } else if (offset < 0.4) {\n      setEnvMap('/textures/waterfall.hdr');\n    } else if (offset < 0.6) {\n      setEnvMap('/textures/cave_interior.hdr');\n    } else {\n      setEnvMap('/textures/cliff_sunset.hdr');\n    }\n  });\n  \n  return (\n    <>\n      <Environment \n        files={envMap} \n        background={false}\n        blur={0.5}\n      />\n      <Sky \n        distance={450000}\n        sunPosition={[scroll.offset * 100 - 50, 20, 0]}\n        inclination={0.6}\n        azimuth={0.25}\n      />\n    </>\n  );\n};\n```\n\nAdd to Experience.jsx:\n```jsx\nimport { DynamicEnvironment } from './DynamicEnvironment';\n\n<group ref={group}>\n  <DynamicEnvironment />\n  {/* ... models and terrain ... */}\n</group>\n```",
+        "testStrategy": "Environment validation: (1) Metallic/reflective materials show environment reflections, (2) HDRI changes are noticeable when scrolling between scenes, (3) Sky component renders with sun position moving based on scroll, (4) No loading stutters when switching environment maps (preload if needed), (5) Background sky color matches scene theme (dawn greenish, sunset orange), (6) Check file sizes - HDRIs should be under 2MB each after compression",
+        "priority": "low",
+        "dependencies": [
+          "7"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "17",
+        "title": "Create particle systems for atmospheric effects",
+        "description": "Add falling leaves, mist particles, and fireflies using instanced meshes for performance-optimized ambient effects",
+        "details": "Create src/components/Particles.jsx:\n```jsx\nimport { useMemo, useRef } from 'react';\nimport { useFrame } from '@react-three/fiber';\nimport * as THREE from 'three';\n\nexport const FallingLeaves = () => {\n  const count = 100;\n  const meshRef = useRef();\n  \n  const particles = useMemo(() => {\n    const temp = [];\n    for (let i = 0; i < count; i++) {\n      temp.push({\n        position: [\n          Math.random() * 20 - 10,\n          Math.random() * 10,\n          Math.random() * -30\n        ],\n        velocity: Math.random() * 0.01 + 0.005\n      });\n    }\n    return temp;\n  }, []);\n  \n  useFrame(() => {\n    if (!meshRef.current) return;\n    \n    for (let i = 0; i < count; i++) {\n      const leaf = particles[i];\n      leaf.position[1] -= leaf.velocity;\n      \n      // Reset when hitting ground\n      if (leaf.position[1] < -1) {\n        leaf.position[1] = 10;\n      }\n      \n      meshRef.current.setMatrixAt(i, \n        new THREE.Matrix4().makeTranslation(...leaf.position)\n      );\n    }\n    meshRef.current.instanceMatrix.needsUpdate = true;\n  });\n  \n  return (\n    <instancedMesh ref={meshRef} args={[null, null, count]}>\n      <planeGeometry args={[0.1, 0.15]} />\n      <meshStandardMaterial color=\"#3a5a2a\" side={THREE.DoubleSide} />\n    </instancedMesh>\n  );\n};\n\nexport const Fireflies = ({ position = [0, 0, 0] }) => {\n  const count = 50;\n  const meshRef = useRef();\n  \n  useFrame((state) => {\n    if (!meshRef.current) return;\n    \n    for (let i = 0; i < count; i++) {\n      const t = state.clock.elapsedTime + i;\n      const x = position[0] + Math.sin(t * 0.5) * 2;\n      const y = position[1] + Math.sin(t * 0.7) * 1;\n      const z = position[2] + Math.cos(t * 0.5) * 2;\n      \n      meshRef.current.setMatrixAt(i, \n        new THREE.Matrix4().makeTranslation(x, y, z)\n      );\n    }\n    meshRef.current.instanceMatrix.needsUpdate = true;\n  });\n  \n  return (\n    <instancedMesh ref={meshRef} args={[null, null, count]}>\n      <sphereGeometry args={[0.05, 8, 8]} />\n      <meshBasicMaterial color=\"#ffff88\" />\n    </instancedMesh>\n  );\n};\n```\n\nAdd to Experience.jsx:\n```jsx\nimport { FallingLeaves, Fireflies } from './Particles';\n\n<FallingLeaves />\n<Fireflies position={[0, 2, -15]} /> {/* Near cave */}\n```",
+        "testStrategy": "Particle system testing: (1) 100+ leaves fall continuously without FPS drop, (2) Fireflies move in organic floating patterns, (3) Particles reset/loop correctly without accumulation, (4) instanceMatrix updates don't cause console warnings, (5) Particles are visible but not distracting from main content, (6) Performance: should add <5ms to frame time (check with Perf monitor), (7) Particles don't clip through terrain mesh",
+        "priority": "low",
+        "dependencies": [
+          "9"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "18",
+        "title": "Build deployment pipeline and production optimization",
+        "description": "Configure build process with asset compression, code splitting, and deploy to hosting platform (Vercel/Netlify)",
+        "details": "Production build configuration:\n\n1. Update package.json:\n```json\n{\n  \"scripts\": {\n    \"build\": \"react-scripts build\",\n    \"analyze\": \"source-map-explorer 'build/static/js/*.js'\",\n    \"compress-models\": \"gltf-pipeline -i public/models/*.glb -o public/models/ -d\"\n  }\n}\n```\n\n2. Install optimization tools:\n```bash\nnpm install --save-dev compression-webpack-plugin workbox-webpack-plugin source-map-explorer\n```\n\n3. Create .env.production:\n```\nREACT_APP_ENABLE_PERF=false\nGENERATE_SOURCEMAP=false\n```\n\n4. Optimize images and models:\n```bash\n# Compress textures\nnpx squoosh-cli --webp auto public/textures/*.{jpg,png}\n\n# Draco compression for GLTF\ngltf-pipeline -i model.glb -o model.glb -d\n```\n\n5. Deploy to Vercel:\n```bash\nnpm install -g vercel\nvercel --prod\n```\n\n6. Create vercel.json:\n```json\n{\n  \"headers\": [\n    {\n      \"source\": \"/(.*)\",\n      \"headers\": [\n        { \"key\": \"Cache-Control\", \"value\": \"public, max-age=31536000, immutable\" }\n      ]\n    }\n  ]\n}\n```",
+        "testStrategy": "Deployment checklist: (1) Build completes without errors (`npm run build`), (2) Build folder size under 10MB total, (3) Lighthouse score: Performance >80, Accessibility >90, (4) All assets load via HTTPS, (5) GZIP compression enabled on hosting, (6) Test production URL on multiple devices, (7) Check bundle analysis for unnecessary dependencies, (8) Verify environment variables don't expose secrets, (9) Test with cleared cache to ensure first-load experience is acceptable",
+        "priority": "high",
+        "dependencies": [
+          "15"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-02-25T08:09:17.640Z"
+      }
+    ],
+    "metadata": {
+      "version": "1.0.0",
+      "lastModified": "2026-02-25T08:09:17.641Z",
+      "taskCount": 18,
+      "completedCount": 11,
+      "tags": [
+        "master"
+      ]
+    }
+  }
+}
