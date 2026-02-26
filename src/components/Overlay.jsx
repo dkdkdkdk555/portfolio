@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import powerbiImg from '../assets/image/powerbi.png'
+import awsImg from '../assets/image/aws.png'
 
 
 // 포트폴리오 데이터
@@ -124,10 +125,9 @@ const DATA = {
         {
           name: '원격진료 앱 유지보수',
           items: [
-            'Ant Media Android SDK 모듈 연동 → 화상회의 기능 유지보수',
-            'Suprema 지문인식기 모듈 연동 → 지문인식 기능 개발',
+            'Ant Media Android SDK 모듈 연동 → 실시간 화상회의 기능 구현',
+            'Suprema 지문인식기 모듈 연동 → 지문인식 로그인 기능 개발',
             '서버 API 연동',
-            '웹뷰로 개발',
           ],
         },
       ],
@@ -166,9 +166,10 @@ const DATA = {
     },
   ],
   education: [
-    { icon: '🎓', title: 'OO대학교 컴퓨터공학과', sub: '2015 — 2019 졸업' },
-    { icon: '🏆', title: '정보처리기사', sub: '자격 취득' },
-    { icon: '📜', title: 'AWS Certified Developer', sub: 'Associate 취득' },
+    { icon: '🎓', title: '한국폴리텍Ⅳ대학 홍성캠퍼스 자동화시스템과 전공', sub: '2015.03 ~ 2020.02' },
+    { icon: '🏆', title: '생산자동화 산업기사 취득', sub: '2019.08.16' },
+    { icon: '💻', title: '에이콘 아카데미 강남 자바 서버 개발자 과정 수료', sub: '2020.10 ~ 2021.03' },
+    { img: awsImg, title: 'AWS Cloud Practitioner Certification', sub: '~2027.08' },
   ],
 }
 
@@ -426,7 +427,12 @@ export const Overlay = () => {
                 key={i}
                 className="flex items-center gap-6 border border-purple-900/40 rounded-2xl px-7 py-5 hover:border-purple-500/50 hover:bg-purple-900/10 transition-all duration-300"
               >
-                <span className="text-3xl">{e.icon}</span>
+                <div className="w-12 h-12 flex items-center justify-center shrink-0">
+                  {e.img
+                    ? <img src={e.img} alt={e.title} className="w-12 h-12 object-contain" />
+                    : <span className="text-3xl">{e.icon}</span>
+                  }
+                </div>
                 <div>
                   <h3 className="font-bold text-purple-200">{e.title}</h3>
                   <p className="text-sm text-gray-400">{e.sub}</p>
@@ -436,8 +442,8 @@ export const Overlay = () => {
           </div>
 
           <div className="mt-12 text-center">
-            <p className="text-gray-500 text-sm">우주의 끝까지 함께 나아갈 동료를 찾습니다.</p>
-            <p className="text-blue-400 text-lg font-bold mt-2">contact@portfolio.dev</p>
+            <p className="text-gray-500 text-sm">우주 끝까지 봐주셔서 감사합니다.</p>
+            <p className="text-blue-400 text-lg font-bold mt-2">ukdroidisgood@gmail.com</p>
           </div>
         </div>
       </section>
