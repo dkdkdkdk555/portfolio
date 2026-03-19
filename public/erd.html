@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthTier ERD</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0f1a;
+  --canvas-bg: #0e1220;
+  --grid: rgba(99,130,200,0.06);
+  --surface: #141928;
+  --surface2: #1a2235;
+  --border: #1f2d4a;
+  --border-hover: #2d4a7a;
+  --text: #e2e8f0;
+  --text-dim: #8899bb;
+  --text-muted: #4a5980;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-green: #10b981;
+  --accent-purple: #8b5cf6;
+  --accent-orange: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-pink: #ec4899;
+  --header-blue: rgba(59,130,246,0.18);
+  --header-green: rgba(16,185,129,0.18);
+  --header-purple: rgba(139,92,246,0.18);
+  --header-orange: rgba(245,158,11,0.18);
+  --header-red: rgba(239,68,68,0.18);
+  --header-cyan: rgba(6,182,212,0.18);
+  --header-pink: rgba(236,72,153,0.18);
+  --pk-color: #fbbf24;
+  --fk-color: #60a5fa;
+  --col-color: #94a3b8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  user-select: none;
+}
+
+/* TOOLBAR */
+#toolbar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(14,18,32,0.92);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 16px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+#toolbar h1 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-blue);
+  letter-spacing: 0.05em;
+  margin-right: 8px;
+}
+.tb-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+.tb-btn {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tb-btn:hover { border-color: var(--accent-blue); color: var(--text); }
+.tb-btn.active { background: rgba(59,130,246,0.15); border-color: var(--accent-blue); color: var(--accent-blue); }
+#zoom-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 40px;
+  text-align: center;
+}
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* MINIMAP */
+#minimap {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 180px;
+  height: 120px;
+  background: rgba(14,18,32,0.92);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+}
+#minimap-canvas { width: 100%; height: 100%; }
+#minimap-viewport {
+  position: absolute;
+  border: 1px solid rgba(59,130,246,0.6);
+  background: rgba(59,130,246,0.06);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+/* CANVAS */
+#canvas-wrap {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  cursor: grab;
+  position: relative;
+}
+#canvas-wrap.dragging { cursor: grabbing; }
+#canvas {
+  position: absolute;
+  top: 0; left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* GRID BG */
+#canvas::before {
+  content: '';
+  position: absolute;
+  inset: -200px;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(rgba(99,130,200,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,130,200,0.025) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* SVG LINES */
+#svg-lines {
+  position: absolute;
+  top: 0; left: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+/* TABLE CARDS */
+.table-card {
+  position: absolute;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 240px;
+  z-index: 2;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  cursor: grab;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.table-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(59,130,246,0.1);
+}
+.table-card.dragging-card {
+  cursor: grabbing;
+  border-color: var(--accent-blue);
+  box-shadow: 0 12px 48px rgba(0,0,0,0.7), 0 0 0 1px rgba(59,130,246,0.3);
+  z-index: 999;
+}
+.table-card.highlighted { border-color: var(--accent-blue); box-shadow: 0 0 0 2px rgba(59,130,246,0.3); }
+
+.table-header {
+  padding: 10px 14px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.table-header-icon {
+  width: 22px; height: 22px;
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.table-name {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+.table-desc {
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.table-cols { padding: 4px 0 6px; }
+.col-row {
+  display: flex;
+  align-items: center;
+  padding: 3px 14px;
+  gap: 7px;
+  font-size: 10.5px;
+  transition: background 0.1s;
+}
+.col-row:hover { background: rgba(255,255,255,0.03); }
+.col-badge {
+  width: 18px; text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+  border-radius: 3px;
+  padding: 1px 0;
+}
+.col-badge.pk { color: var(--pk-color); background: rgba(251,191,36,0.12); }
+.col-badge.fk { color: var(--fk-color); background: rgba(96,165,250,0.12); }
+.col-badge.ux { color: #a78bfa; background: rgba(167,139,250,0.1); }
+.col-badge.empty { color: transparent; background: transparent; }
+.col-name { color: var(--text-dim); flex: 1; }
+.col-name.pk-name { color: var(--pk-color); font-weight: 600; }
+.col-name.fk-name { color: var(--fk-color); }
+.col-type {
+  font-size: 9.5px;
+  color: var(--text-muted);
+  text-align: right;
+}
+.col-null { font-size: 9px; color: var(--text-muted); margin-left: 2px; opacity: 0.6; }
+
+.col-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 3px 0;
+  opacity: 0.5;
+}
+
+/* RELATION LINES */
+.rel-line {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0.55;
+  transition: opacity 0.2s, stroke-width 0.2s;
+}
+.rel-line:hover { opacity: 1; stroke-width: 2.5; }
+.rel-line.highlighted { opacity: 0.9; stroke-width: 2.5; }
+
+/* STATUS BAR */
+#statusbar {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 100;
+  font-size: 10px;
+  color: var(--text-muted);
+  background: rgba(14,18,32,0.85);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  backdrop-filter: blur(8px);
+}
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <h1>⬡ HealthTier ERD</h1>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="zoomIn()">＋ Zoom In</button>
+  <span id="zoom-label">100%</span>
+  <button class="tb-btn" onclick="zoomOut()">－ Zoom Out</button>
+  <button class="tb-btn" onclick="resetView()">⌂ Reset</button>
+  <div class="tb-sep"></div>
+  <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text-muted)">
+    <span style="color:var(--pk-color);font-weight:700">PK</span> 기본키
+    <span style="color:var(--fk-color);font-weight:700;margin-left:6px">FK</span> 외래키
+    <span style="color:#a78bfa;font-weight:700;margin-left:6px">UX</span> 유니크
+  </div>
+</div>
+
+<div id="statusbar">드래그로 캔버스 이동 · 스크롤로 줌 · 테이블 드래그로 위치 변경</div>
+
+<div id="canvas-wrap">
+  <div id="canvas">
+    <svg id="svg-lines"></svg>
+  </div>
+</div>
+
+<div id="minimap">
+  <canvas id="minimap-canvas"></canvas>
+  <div id="minimap-viewport"></div>
+</div>
+
+<script>
+// ─── SCHEMA DATA ───────────────────────────────────────────────
+const tables = [
+  {
+    id: 'ht_user_info',
+    name: 'ht_user_info',
+    desc: '사용자 정보',
+    color: '#3b82f6',
+    headerBg: 'header-blue',
+    icon: '👤',
+    x: 480, y: 340,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'email', type: 'varchar(320)', badge: '' },
+      { name: 'nickname', type: 'varchar(50)', badge: 'ux' },
+      { name: 'login_id', type: 'varchar(255)', badge: 'ux' },
+      { name: 'name', type: 'varchar(50)', badge: '' },
+      { name: 'password', type: 'varchar(255)', badge: '' },
+      { name: 'img_path', type: 'varchar(255)', badge: '' },
+      { name: 'birthday', type: 'varchar(14)', badge: '' },
+      { name: 'sns_type', type: 'varchar(25)', badge: '' },
+      { name: 'sns_id', type: 'varchar(255)', badge: '' },
+      { name: 'del_yn', type: 'bpchar(1)', badge: '' },
+      { name: 'create_dttm', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'food_database',
+    name: 'food_database',
+    desc: '음식 영양 정보',
+    color: '#10b981',
+    headerBg: 'header-green',
+    icon: '🥗',
+    x: 60, y: 60,
+    cols: [
+      { name: 'id', type: 'int8', badge: 'pk' },
+      { name: 'food_name', type: 'varchar(255)', badge: '' },
+      { name: 'kcal', type: 'numeric(10,2)', badge: '' },
+      { name: 'protein', type: 'numeric(10,2)', badge: '' },
+      { name: 'fat', type: 'numeric(10,2)', badge: '' },
+      { name: 'carbs', type: 'numeric(10,2)', badge: '' },
+      { name: 'sugar', type: 'numeric(10,2)', badge: '' },
+      { name: 'total_weight', type: 'numeric(10,2)', badge: '' },
+      { name: 'created_at', type: 'timestamptz', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_category',
+    name: 'ht_cmu_category',
+    desc: '커뮤니티 카테고리',
+    color: '#8b5cf6',
+    headerBg: 'header-purple',
+    icon: '📂',
+    x: 60, y: 380,
+    cols: [
+      { name: 'id', type: 'smallserial', badge: 'pk' },
+      { name: 'category', type: 'varchar(20)', badge: '' },
+      { name: 'certifi_num', type: 'int2', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_feed',
+    name: 'ht_cmu_feed',
+    desc: '커뮤니티 피드',
+    color: '#8b5cf6',
+    headerBg: 'header-purple',
+    icon: '📝',
+    x: 480, y: 900,
+    cols: [
+      { name: 'id', type: 'int8', badge: 'pk' },
+      { name: 'category_id', type: 'int2', badge: 'fk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'title', type: 'varchar(110)', badge: '' },
+      { name: 'ctnt', type: 'text', badge: '' },
+      { name: 'ctnt_preview', type: 'varchar(250)', badge: '' },
+      { name: 'img_preview', type: 'varchar(500)', badge: '' },
+      { name: 'like_cnt', type: 'int4', badge: '' },
+      { name: 'views', type: 'int4', badge: '' },
+      { name: 'video_exist', type: 'bpchar(1)', badge: '' },
+      { name: 'del_yn', type: 'bpchar(1)', badge: '' },
+      { name: 'create_dttm', type: 'timestamp', badge: '' },
+      { name: 'mdify_dttm', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_feed_like',
+    name: 'ht_cmu_feed_like',
+    desc: '피드 좋아요',
+    color: '#ec4899',
+    headerBg: 'header-pink',
+    icon: '❤️',
+    x: 60, y: 660,
+    cols: [
+      { name: 'feed_id', type: 'int8', badge: 'fk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'create_dttm', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_reply',
+    name: 'ht_cmu_reply',
+    desc: '댓글',
+    color: '#8b5cf6',
+    headerBg: 'header-purple',
+    icon: '💬',
+    x: 900, y: 900,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'cmu_id', type: 'int8', badge: 'fk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'parent_reply_id', type: 'int8', badge: 'fk' },
+      { name: 'ctnt', type: 'text', badge: '' },
+      { name: 'like_cnt', type: 'int4', badge: '' },
+      { name: 'del_yn', type: 'bpchar(1)', badge: '' },
+      { name: 'create_dttm', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_reply_like',
+    name: 'ht_cmu_reply_like',
+    desc: '댓글 좋아요',
+    color: '#ec4899',
+    headerBg: 'header-pink',
+    icon: '👍',
+    x: 1320, y: 780,
+    cols: [
+      { name: 'reply_id', type: 'int8', badge: 'fk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'create_dttm', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_reply_report',
+    name: 'ht_cmu_reply_report',
+    desc: '댓글 신고',
+    color: '#ef4444',
+    headerBg: 'header-red',
+    icon: '🚩',
+    x: 1320, y: 1000,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'reply_id', type: 'int8', badge: 'fk' },
+      { name: 'reporter_id', type: 'int8', badge: '' },
+      { name: 'reason', type: 'text', badge: '' },
+      { name: 'status', type: 'varchar(10)', badge: '' },
+      { name: 'create_dttm', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_report',
+    name: 'ht_cmu_report',
+    desc: '피드 신고',
+    color: '#ef4444',
+    headerBg: 'header-red',
+    icon: '⚠️',
+    x: 60, y: 1100,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'cmu_id', type: 'int8', badge: 'fk' },
+      { name: 'reporter_id', type: 'int8', badge: 'fk' },
+      { name: 'reason', type: 'text', badge: '' },
+      { name: 'status', type: 'varchar(10)', badge: '' },
+      { name: 'create_dttm', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_badge',
+    name: 'ht_cmu_badge',
+    desc: '뱃지 정보',
+    color: '#f59e0b',
+    headerBg: 'header-orange',
+    icon: '🏅',
+    x: 960, y: 340,
+    cols: [
+      { name: 'badge_id', type: 'varchar(25)', badge: 'pk' },
+      { name: 'badge_name', type: 'varchar(25)', badge: '' },
+      { name: 'badge_ctnt', type: 'varchar(50)', badge: '' },
+      { name: 'badge_type', type: 'varchar(25)', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_user_badge',
+    name: 'ht_user_badge',
+    desc: '사용자 뱃지',
+    color: '#f59e0b',
+    headerBg: 'header-orange',
+    icon: '🎖️',
+    x: 960, y: 580,
+    cols: [
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'badge_id', type: 'varchar(25)', badge: 'fk' },
+      { name: 'badge_day', type: 'date', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_user_block',
+    name: 'ht_user_block',
+    desc: '사용자 차단',
+    color: '#ef4444',
+    headerBg: 'header-red',
+    icon: '🚫',
+    x: 960, y: 740,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'blocked_user_id', type: 'int8', badge: 'fk' },
+      { name: 'create_dttm', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_contract',
+    name: 'ht_contract',
+    desc: '약관',
+    color: '#06b6d4',
+    headerBg: 'header-cyan',
+    icon: '📄',
+    x: 1360, y: 180,
+    cols: [
+      { name: 'id', type: 'smallserial', badge: 'pk' },
+      { name: 'title', type: 'varchar(50)', badge: '' },
+      { name: 'ctnt', type: 'text', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_user_contract',
+    name: 'ht_user_contract',
+    desc: '사용자 약관 동의',
+    color: '#06b6d4',
+    headerBg: 'header-cyan',
+    icon: '✅',
+    x: 1360, y: 380,
+    cols: [
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'contract_id', type: 'int2', badge: 'fk' },
+      { name: 'agree_yn', type: 'bpchar(1)', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_ai_use_log',
+    name: 'ht_ai_use_log',
+    desc: 'AI 사용 로그',
+    color: '#3b82f6',
+    headerBg: 'header-blue',
+    icon: '🤖',
+    x: 1360, y: 560,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'use_count', type: 'int4', badge: '' },
+      { name: 'curr_day', type: 'date', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_push_log',
+    name: 'ht_push_log',
+    desc: '푸시 알림 로그',
+    color: '#3b82f6',
+    headerBg: 'header-blue',
+    icon: '🔔',
+    x: 60, y: 200,
+    cols: [
+      { name: 'push_key', type: 'varchar(25)', badge: 'pk' },
+      { name: 'send_cnt', type: 'int4', badge: '' },
+      { name: 'switch_cnt', type: 'int4', badge: '' },
+      { name: 'ignore_cnt', type: 'int4', badge: '' },
+    ]
+  },
+  {
+    id: 'usr_push_token',
+    name: 'usr_push_token',
+    desc: 'FCM 토큰',
+    color: '#3b82f6',
+    headerBg: 'header-blue',
+    icon: '📲',
+    x: 1360, y: 720,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'fcm_token', type: 'varchar(255)', badge: 'ux' },
+      { name: 'device_type', type: 'varchar(20)', badge: '' },
+      { name: 'installation_id', type: 'varchar(255)', badge: '' },
+      { name: 'last_update', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'usr_push_notifi_setting',
+    name: 'usr_push_notifi_setting',
+    desc: '푸시 알림 설정',
+    color: '#3b82f6',
+    headerBg: 'header-blue',
+    icon: '⚙️',
+    x: 1360, y: 940,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'notification_type', type: 'varchar(50)', badge: '' },
+      { name: 'enabled', type: 'bool', badge: '' },
+      { name: 'last_update', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'usr_leave_reason',
+    name: 'usr_leave_reason',
+    desc: '탈퇴 사유',
+    color: '#ef4444',
+    headerBg: 'header-red',
+    icon: '🚪',
+    x: 60, y: 880,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'reason', type: 'varchar(25)', badge: '' },
+      { name: 'reason_detail', type: 'varchar(200)', badge: '' },
+      { name: 'leave_date', type: 'timestamp', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_cmu_crtifi',
+    name: 'ht_cmu_crtifi',
+    desc: '커뮤니티 인증',
+    color: '#10b981',
+    headerBg: 'header-green',
+    icon: '🏆',
+    x: 480, y: 1180,
+    cols: [
+      { name: 'crtifi_id', type: 'bigserial', badge: 'pk' },
+      { name: 'cmu_id', type: 'int8', badge: 'fk' },
+      { name: 'user_id', type: 'int8', badge: '' },
+      { name: 'crtifi_who', type: 'varchar(20)', badge: '' },
+      { name: 'crtifi_yn', type: 'bpchar(1)', badge: '' },
+      { name: 'crtifi_type', type: 'varchar(20)', badge: '' },
+      { name: 'crtifi_date', type: 'timestamp', badge: '' },
+      { name: 'create_day', type: 'date', badge: '' },
+    ]
+  },
+  {
+    id: 'ht_crtifi_usrs',
+    name: 'ht_crtifi_usrs',
+    desc: '인증 참여자',
+    color: '#10b981',
+    headerBg: 'header-green',
+    icon: '👥',
+    x: 900, y: 1180,
+    cols: [
+      { name: 'crtifi_id', type: 'int8', badge: 'fk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+    ]
+  },
+  {
+    id: 'ht_user_weight',
+    name: 'ht_user_weight',
+    desc: '사용자 3대중량 기록',
+    color: '#10b981',
+    headerBg: 'header-green',
+    icon: '⚖️',
+    x: 60, y: 1360,
+    cols: [
+      { name: 'id', type: 'bigserial', badge: 'pk' },
+      { name: 'user_id', type: 'int8', badge: 'fk' },
+      { name: 'crtifi_id', type: 'int8', badge: 'fk' },
+      { name: 'weight', type: 'int4', badge: '' },
+      { name: 'cmu_id', type: 'int8', badge: '' },
+      { name: 'pose', type: 'varchar(5)', badge: '' },
+      { name: 'crtifi_date', type: 'timestamp', badge: '' },
+    ]
+  },
+];
+
+const relations = [
+  // ht_user_info → children
+  { from: 'ht_ai_use_log', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#3b82f6' },
+  { from: 'ht_cmu_feed', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#8b5cf6' },
+  { from: 'ht_cmu_feed_like', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#ec4899' },
+  { from: 'ht_cmu_reply', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#8b5cf6' },
+  { from: 'ht_cmu_reply_like', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#ec4899' },
+  { from: 'ht_cmu_report', fromCol: 'reporter_id', to: 'ht_user_info', toCol: 'id', color: '#ef4444' },
+  { from: 'ht_user_badge', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#f59e0b' },
+  { from: 'ht_user_block', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#ef4444' },
+  { from: 'ht_user_block', fromCol: 'blocked_user_id', to: 'ht_user_info', toCol: 'id', color: '#ef4444' },
+  { from: 'ht_user_contract', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#06b6d4' },
+  { from: 'usr_push_token', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#3b82f6' },
+  { from: 'usr_push_notifi_setting', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#3b82f6' },
+  { from: 'usr_leave_reason', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#ef4444' },
+  { from: 'ht_crtifi_usrs', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#10b981' },
+  { from: 'ht_user_weight', fromCol: 'user_id', to: 'ht_user_info', toCol: 'id', color: '#10b981' },
+  // category → feed
+  { from: 'ht_cmu_feed', fromCol: 'category_id', to: 'ht_cmu_category', toCol: 'id', color: '#8b5cf6' },
+  // feed → children
+  { from: 'ht_cmu_feed_like', fromCol: 'feed_id', to: 'ht_cmu_feed', toCol: 'id', color: '#ec4899' },
+  { from: 'ht_cmu_reply', fromCol: 'cmu_id', to: 'ht_cmu_feed', toCol: 'id', color: '#8b5cf6' },
+  { from: 'ht_cmu_report', fromCol: 'cmu_id', to: 'ht_cmu_feed', toCol: 'id', color: '#ef4444' },
+  { from: 'ht_cmu_crtifi', fromCol: 'cmu_id', to: 'ht_cmu_feed', toCol: 'id', color: '#10b981' },
+  // reply → children
+  { from: 'ht_cmu_reply', fromCol: 'parent_reply_id', to: 'ht_cmu_reply', toCol: 'id', color: '#a78bfa' },
+  { from: 'ht_cmu_reply_like', fromCol: 'reply_id', to: 'ht_cmu_reply', toCol: 'id', color: '#ec4899' },
+  { from: 'ht_cmu_reply_report', fromCol: 'reply_id', to: 'ht_cmu_reply', toCol: 'id', color: '#ef4444' },
+  // badge
+  { from: 'ht_user_badge', fromCol: 'badge_id', to: 'ht_cmu_badge', toCol: 'badge_id', color: '#f59e0b' },
+  // contract
+  { from: 'ht_user_contract', fromCol: 'contract_id', to: 'ht_contract', toCol: 'id', color: '#06b6d4' },
+  // certifi
+  { from: 'ht_crtifi_usrs', fromCol: 'crtifi_id', to: 'ht_cmu_crtifi', toCol: 'crtifi_id', color: '#10b981' },
+  { from: 'ht_user_weight', fromCol: 'crtifi_id', to: 'ht_cmu_crtifi', toCol: 'crtifi_id', color: '#10b981' },
+];
+
+// ─── RENDER TABLES ─────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+const svg = document.getElementById('svg-lines');
+const positions = {};
+
+tables.forEach(t => {
+  positions[t.id] = { x: t.x, y: t.y, w: 0, h: 0 };
+
+  const card = document.createElement('div');
+  card.className = 'table-card';
+  card.id = 'card-' + t.id;
+  card.style.left = t.x + 'px';
+  card.style.top = t.y + 'px';
+
+  // Header
+  const hdr = document.createElement('div');
+  hdr.className = 'table-header';
+  hdr.style.background = `var(--${t.headerBg})`;
+  hdr.innerHTML = `
+    <div class="table-header-icon" style="background:${t.color}22">${t.icon}</div>
+    <div>
+      <div class="table-name" style="color:${t.color}">${t.name}</div>
+      <div class="table-desc">${t.desc}</div>
+    </div>`;
+  card.appendChild(hdr);
+
+  // Columns
+  const colsDiv = document.createElement('div');
+  colsDiv.className = 'table-cols';
+  t.cols.forEach((col, i) => {
+    if (i > 0 && t.cols[i-1].badge === 'pk' && col.badge !== 'pk') {
+      const div = document.createElement('div');
+      div.className = 'col-divider';
+      colsDiv.appendChild(div);
+    }
+    const row = document.createElement('div');
+    row.className = 'col-row';
+    const badgeHtml = col.badge
+      ? `<span class="col-badge ${col.badge}">${col.badge.toUpperCase()}</span>`
+      : `<span class="col-badge empty"></span>`;
+    const nameClass = col.badge === 'pk' ? 'col-name pk-name' : col.badge === 'fk' ? 'col-name fk-name' : 'col-name';
+    row.innerHTML = `${badgeHtml}<span class="${nameClass}">${col.name}</span><span class="col-type">${col.type}</span>`;
+    colsDiv.appendChild(row);
+  });
+  card.appendChild(colsDiv);
+  canvas.appendChild(card);
+
+  // Make card draggable
+  makeDraggable(card, t.id);
+});
+
+// Measure after render
+setTimeout(() => {
+  tables.forEach(t => {
+    const card = document.getElementById('card-' + t.id);
+    if (card) {
+      positions[t.id].w = card.offsetWidth;
+      positions[t.id].h = card.offsetHeight;
+    }
+  });
+  drawLines();
+  updateMinimap();
+}, 100);
+
+// ─── DRAW LINES ────────────────────────────────────────────────
+function getConnectorPoint(tableId, side) {
+  const p = positions[tableId];
+  if (side === 'right') return { x: p.x + p.w, y: p.y + 36 };
+  if (side === 'left') return { x: p.x, y: p.y + 36 };
+  if (side === 'bottom') return { x: p.x + p.w / 2, y: p.y + p.h };
+  if (side === 'top') return { x: p.x + p.w / 2, y: p.y };
+}
+
+function getBestSides(fromId, toId) {
+  const f = positions[fromId], t = positions[toId];
+  const fcx = f.x + f.w / 2, fcy = f.y + f.h / 2;
+  const tcx = t.x + t.w / 2, tcy = t.y + t.h / 2;
+  const dx = tcx - fcx, dy = tcy - fcy;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    return dx > 0 ? ['right', 'left'] : ['left', 'right'];
+  } else {
+    return dy > 0 ? ['bottom', 'top'] : ['top', 'bottom'];
+  }
+}
+
+function drawLines() {
+  svg.innerHTML = '';
+  // Defs for arrowheads
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  const colors = ['#3b82f6','#8b5cf6','#ec4899','#ef4444','#f59e0b','#06b6d4','#10b981','#a78bfa'];
+  colors.forEach(c => {
+    const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+    const id = 'arrow-' + c.replace('#','');
+    marker.setAttribute('id', id);
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '8');
+    marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '6');
+    marker.setAttribute('markerHeight', '6');
+    marker.setAttribute('orient', 'auto');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+    path.setAttribute('fill', c);
+    path.setAttribute('opacity', '0.8');
+    marker.appendChild(path);
+    defs.appendChild(marker);
+    // circle marker
+    const mc = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+    mc.setAttribute('id', 'circle-' + id);
+    mc.setAttribute('viewBox', '0 0 10 10');
+    mc.setAttribute('refX', '5');
+    mc.setAttribute('refY', '5');
+    mc.setAttribute('markerWidth', '5');
+    mc.setAttribute('markerHeight', '5');
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', '5'); circle.setAttribute('cy', '5'); circle.setAttribute('r', '4');
+    circle.setAttribute('fill', c); circle.setAttribute('opacity', '0.7');
+    mc.appendChild(circle);
+    defs.appendChild(mc);
+  });
+  svg.appendChild(defs);
+
+  relations.forEach((rel, idx) => {
+    const fp = positions[rel.from], tp = positions[rel.to];
+    if (!fp || !tp) return;
+    const [fromSide, toSide] = getBestSides(rel.from, rel.to);
+    const f = getConnectorPoint(rel.from, fromSide);
+    const t2 = getConnectorPoint(rel.to, toSide);
+
+    const offset = 60;
+    let fc1x = f.x, fc1y = f.y, fc2x = t2.x, fc2y = t2.y;
+    if (fromSide === 'right') fc1x += offset;
+    else if (fromSide === 'left') fc1x -= offset;
+    else if (fromSide === 'bottom') fc1y += offset;
+    else fc1y -= offset;
+    if (toSide === 'right') fc2x += offset;
+    else if (toSide === 'left') fc2x -= offset;
+    else if (toSide === 'bottom') fc2y += offset;
+    else fc2y -= offset;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const d = `M ${f.x} ${f.y} C ${fc1x} ${fc1y}, ${fc2x} ${fc2y}, ${t2.x} ${t2.y}`;
+    path.setAttribute('d', d);
+    path.setAttribute('class', 'rel-line');
+    path.setAttribute('stroke', rel.color);
+    path.setAttribute('marker-end', `url(#arrow-${rel.color.replace('#','')})`);
+    path.setAttribute('marker-start', `url(#circle-arrow-${rel.color.replace('#','')})`);
+    path.dataset.from = rel.from;
+    path.dataset.to = rel.to;
+
+    path.addEventListener('mouseenter', () => {
+      path.classList.add('highlighted');
+      document.getElementById('card-' + rel.from)?.classList.add('highlighted');
+      document.getElementById('card-' + rel.to)?.classList.add('highlighted');
+    });
+    path.addEventListener('mouseleave', () => {
+      path.classList.remove('highlighted');
+      document.getElementById('card-' + rel.from)?.classList.remove('highlighted');
+      document.getElementById('card-' + rel.to)?.classList.remove('highlighted');
+    });
+    svg.appendChild(path);
+  });
+}
+
+// ─── CANVAS DRAG ───────────────────────────────────────────────
+const wrap = document.getElementById('canvas-wrap');
+let panX = -60, panY = -20, scale = 0.72;
+let isPanning = false, panStart = { x: 0, y: 0 };
+
+function applyTransform() {
+  canvas.style.transform = `translate(${panX}px,${panY}px) scale(${scale})`;
+  document.getElementById('zoom-label').textContent = Math.round(scale * 100) + '%';
+  updateMinimapViewport();
+}
+applyTransform();
+
+wrap.addEventListener('mousedown', e => {
+  if (e.target.closest('.table-card')) return;
+  isPanning = true;
+  wrap.classList.add('dragging');
+  panStart = { x: e.clientX - panX, y: e.clientY - panY };
+});
+window.addEventListener('mousemove', e => {
+  if (!isPanning) return;
+  panX = e.clientX - panStart.x;
+  panY = e.clientY - panStart.y;
+  applyTransform();
+});
+window.addEventListener('mouseup', () => {
+  isPanning = false;
+  wrap.classList.remove('dragging');
+});
+
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const delta = e.deltaY > 0 ? 0.9 : 1.1;
+  const rect = wrap.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const newScale = Math.min(2, Math.max(0.2, scale * delta));
+  panX = mx - (mx - panX) * (newScale / scale);
+  panY = my - (my - panY) * (newScale / scale);
+  scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+// Touch support
+let lastTouchDist = null;
+wrap.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    isPanning = true;
+    panStart = { x: e.touches[0].clientX - panX, y: e.touches[0].clientY - panY };
+  }
+}, { passive: true });
+wrap.addEventListener('touchmove', e => {
+  if (e.touches.length === 1 && isPanning) {
+    panX = e.touches[0].clientX - panStart.x;
+    panY = e.touches[0].clientY - panStart.y;
+    applyTransform();
+  }
+  if (e.touches.length === 2) {
+    const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    if (lastTouchDist !== null) {
+      const delta = dist / lastTouchDist;
+      scale = Math.min(2, Math.max(0.2, scale * delta));
+      applyTransform();
+    }
+    lastTouchDist = dist;
+  }
+}, { passive: true });
+wrap.addEventListener('touchend', () => { isPanning = false; lastTouchDist = null; });
+
+// ─── TABLE CARD DRAG ───────────────────────────────────────────
+function makeDraggable(card, tableId) {
+  let dragging = false;
+  let startMX, startMY, startX, startY;
+
+  card.addEventListener('mousedown', e => {
+    dragging = true;
+    card.classList.add('dragging-card');
+    startMX = e.clientX;
+    startMY = e.clientY;
+    startX = positions[tableId].x;
+    startY = positions[tableId].y;
+    e.stopPropagation();
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = (e.clientX - startMX) / scale;
+    const dy = (e.clientY - startMY) / scale;
+    const nx = startX + dx;
+    const ny = startY + dy;
+    positions[tableId].x = nx;
+    positions[tableId].y = ny;
+    card.style.left = nx + 'px';
+    card.style.top = ny + 'px';
+    drawLines();
+    updateMinimap();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (dragging) {
+      dragging = false;
+      card.classList.remove('dragging-card');
+    }
+  });
+}
+
+// ─── ZOOM CONTROLS ─────────────────────────────────────────────
+function zoomIn() {
+  scale = Math.min(2, scale * 1.15);
+  applyTransform();
+}
+function zoomOut() {
+  scale = Math.max(0.2, scale / 1.15);
+  applyTransform();
+}
+function resetView() {
+  panX = -60; panY = -20; scale = 0.72;
+  applyTransform();
+}
+
+// ─── MINIMAP ───────────────────────────────────────────────────
+const minimapCanvas = document.getElementById('minimap-canvas');
+const ctx = minimapCanvas.getContext('2d');
+minimapCanvas.width = 180;
+minimapCanvas.height = 120;
+
+function updateMinimap() {
+  ctx.clearRect(0, 0, 180, 120);
+  ctx.fillStyle = '#0e1220';
+  ctx.fillRect(0, 0, 180, 120);
+
+  // Find bounds
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  Object.values(positions).forEach(p => {
+    minX = Math.min(minX, p.x);
+    minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, p.x + (p.w || 260));
+    maxY = Math.max(maxY, p.y + (p.h || 200));
+  });
+  const totalW = maxX - minX + 80, totalH = maxY - minY + 80;
+  const scaleX = 170 / totalW, scaleY = 110 / totalH;
+  const ms = Math.min(scaleX, scaleY);
+  const offX = 5, offY = 5;
+
+  // Draw tables
+  Object.entries(positions).forEach(([id, p]) => {
+    const t = tables.find(t => t.id === id);
+    const x = offX + (p.x - minX) * ms;
+    const y = offY + (p.y - minY) * ms;
+    const w = Math.max(6, (p.w || 240) * ms);
+    const h = Math.max(4, (p.h || 160) * ms);
+    ctx.fillStyle = t ? t.color + '33' : '#3b82f633';
+    ctx.strokeStyle = t ? t.color + '88' : '#3b82f688';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 1);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Viewport
+  updateMinimapViewport(minX, minY, totalW, totalH, ms, offX, offY);
+}
+
+function updateMinimapViewport(minX, minY, totalW, totalH, ms, offX, offY) {
+  const vp = document.getElementById('minimap-viewport');
+  // Re-calculate bounds if not passed
+  if (minX === undefined) {
+    let mnX = Infinity, mnY = Infinity, mxX = -Infinity, mxY = -Infinity;
+    Object.values(positions).forEach(p => {
+      mnX = Math.min(mnX, p.x); mnY = Math.min(mnY, p.y);
+      mxX = Math.max(mxX, p.x + (p.w || 260)); mxY = Math.max(mxY, p.y + (p.h || 200));
+    });
+    minX = mnX; minY = mnY;
+    totalW = mxX - mnX + 80; totalH = mxY - mnY + 80;
+    const sx = 170 / totalW, sy = 110 / totalH;
+    ms = Math.min(sx, sy);
+    offX = 5; offY = 5;
+  }
+  const vpX = offX + (-panX / scale - minX) * ms;
+  const vpY = offY + (-panY / scale - minY) * ms;
+  const vpW = (wrap.clientWidth / scale) * ms;
+  const vpH = (wrap.clientHeight / scale) * ms;
+  vp.style.left = Math.max(0, vpX) + 'px';
+  vp.style.top = Math.max(0, vpY) + 'px';
+  vp.style.width = Math.min(180, vpW) + 'px';
+  vp.style.height = Math.min(120, vpH) + 'px';
+}
+
+// Keyboard shortcuts
+window.addEventListener('keydown', e => {
+  if (e.key === '+' || e.key === '=') zoomIn();
+  if (e.key === '-') zoomOut();
+  if (e.key === '0') resetView();
+});
+</script>
+</body>
+</html>

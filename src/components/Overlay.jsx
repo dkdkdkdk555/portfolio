@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import HealthTierModal from './HealthTierModal'
+import N8nModal from './N8nModal'
+import TalonInsightModal from './TalonInsightModal'
 import powerbiImg from '../assets/image/powerbi.png'
 import awsImg from '../assets/image/aws.png'
+import healthTierImg from '../assets/image/health-tier_grapic.png'
+import n8nImg from '../assets/image/n8n.png'
+import talonInsightImg from '../assets/image/og-image-en.png'
 
 
 // 포트폴리오 데이터
@@ -38,19 +44,24 @@ const DATA = {
   ],
   projects: [
     {
-      title: '개인 금융 관리 대시보드',
-      stack: 'React · Chart.js · Firebase',
-      desc: '수입/지출 분석, 목표 저축 추적, 시각화 대시보드',
+      title: '헬스티어',
+      frame: '풀스텍 시스템 구축 경험',
+      desc: '한눈에 파악하는 식단·체중 관리 현황과 동기부여형 커뮤니티를 제공하는 다이어트 앱',
+      image: healthTierImg,
+      imageScale: 'scale-[1.7] origin-right translate-x-12',
+      imageHover: 'group-hover:scale-[1.8]',
     },
     {
-      title: 'AI 기반 실시간 채팅 서비스',
-      stack: 'Next.js · Socket.io · GPT-4',
-      desc: 'AI 어시스턴트와 실시간으로 대화하는 채팅 플랫폼',
+      title: 'n8n 개발 자동화 워크플로우',
+      frame: '개발 생산성의 향상',
+      desc: '아이디어만 적어 내면 자동으로 기획부터 디자인, mvp 완성까지 한 번에',
+      image: n8nImg,
     },
     {
-      title: '코드 리뷰 자동화 도구',
-      stack: 'Python · GitHub Actions · Claude API',
-      desc: 'PR 생성 시 AI가 코드를 자동 리뷰하는 CI/CD 파이프라인',
+      title: 'TalonInsight',
+      frame: '더 나은 제품 개발자로',
+      desc: '스토어 등록정보와 리뷰를 분석하여 앱의 시장분석 보고서를 만들어내는 웹 서비스',
+      image: talonInsightImg,
     },
   ],
   career: [
@@ -178,6 +189,9 @@ export const Overlay = () => {
   const [imageModal, setImageModal] = useState(null)
   const [expandedCareers, setExpandedCareers] = useState(new Set())
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [showHealthTier, setShowHealthTier] = useState(false)
+  const [showN8n, setShowN8n] = useState(false)
+  const [showTalonInsight, setShowTalonInsight] = useState(false)
 
   const toggleCareer = (i) => {
     setExpandedCareers(prev => {
@@ -194,6 +208,9 @@ export const Overlay = () => {
   }, [])
 
   useEffect(() => {
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    if (isMobile) return
+
     const enter = () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {})
@@ -236,12 +253,12 @@ export const Overlay = () => {
             {DATA.tagline}
           </p>
           <div className="flex flex-wrap gap-4">
-            <a
+            {/* <a
               href="#"
               className="px-6 md:px-8 py-3 bg-blue-600 hover:bg-blue-500 rounded-full text-sm font-semibold transition-all duration-300 tracking-wider"
             >
               자기소개
-            </a>
+            </a> */}
             <button
               onClick={() => setShowContact(true)}
               className="px-6 md:px-8 py-3 border border-blue-600 hover:border-blue-400 rounded-full text-sm font-semibold transition-all duration-300 tracking-wider text-blue-400"
@@ -305,24 +322,33 @@ export const Overlay = () => {
       </section>
 
       {/* ─── Section 3: Projects (목성) ─── */}
-      <section className="h-screen flex flex-col justify-center px-8 md:px-16">
-        <div className="max-w-3xl">
+      <section className="min-h-screen flex flex-col justify-center px-8 md:px-16 py-16">
+        <div className="max-w-6xl w-full">
           <p className="text-orange-400 text-xs tracking-[0.3em] uppercase mb-3">Scene 03 · 목성 궤도</p>
           <h2 className="text-5xl font-black mb-2">Projects</h2>
           <p className="text-gray-400 mb-8">개인 프로젝트</p>
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {DATA.projects.map((p, i) => (
               <div
                 key={i}
-                className="flex items-start gap-6 border border-orange-900/40 rounded-2xl p-6 hover:border-orange-500/50 hover:bg-orange-900/10 transition-all duration-300 cursor-pointer group"
+                onClick={() => {
+                  if (p.title === '헬스티어') setShowHealthTier(true)
+                  if (p.title === 'n8n 개발 자동화 워크플로우') setShowN8n(true)
+                  if (p.title === 'TalonInsight') setShowTalonInsight(true)
+                }}
+                className="flex flex-col border border-orange-900/40 rounded-2xl overflow-hidden hover:border-orange-500/50 transition-all duration-300 cursor-pointer group bg-black/30"
               >
-                <span className="text-4xl font-black text-orange-900 group-hover:text-orange-700 transition-colors">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <h3 className="font-bold text-orange-300 group-hover:text-orange-200 mb-1">{p.title}</h3>
-                  <p className="text-xs text-orange-600 mb-2 font-mono">{p.stack}</p>
-                  <p className="text-sm text-gray-400">{p.desc}</p>
+                <div className="w-full h-56 overflow-hidden bg-black/60">
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className={`w-full h-full object-cover transition-transform duration-500 ${p.imageScale ?? ''} ${p.imageHover ?? 'group-hover:scale-110'}`}
+                  />
+                </div>
+                <div className="flex flex-col gap-3 p-6">
+                  <p className="text-sm text-orange-400 font-semibold tracking-wide">"{p.frame}"</p>
+                  <h3 className="font-black text-xl text-orange-300 group-hover:text-orange-200 leading-snug">{p.title}</h3>
+                  <p className="text-sm text-gray-400 leading-relaxed">{p.desc}</p>
                 </div>
               </div>
             ))}
@@ -447,6 +473,15 @@ export const Overlay = () => {
           </div>
         </div>
       </section>
+      {/* ─── HealthTier Modal ─── */}
+      {showHealthTier && <HealthTierModal onClose={() => setShowHealthTier(false)} />}
+
+      {/* ─── N8n Modal ─── */}
+      {showN8n && <N8nModal onClose={() => setShowN8n(false)} />}
+
+      {/* ─── TalonInsight Modal ─── */}
+      {showTalonInsight && <TalonInsightModal onClose={() => setShowTalonInsight(false)} />}
+
       {/* ─── Image Modal ─── */}
       {imageModal && createPortal(
         <div

@@ -6,15 +6,17 @@ import { Experience } from './components/Experience'
 import { Overlay } from './components/Overlay'
 import { LoadingScreen } from './components/LoadingScreen'
 
+const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+
 function App() {
   return (
     <div className="h-screen w-full bg-[#000008]">
       <Suspense fallback={<LoadingScreen />}>
         <Canvas
           camera={{ position: [0, 2, 5], fov: 50 }}
-          gl={{ antialias: true, alpha: false }}
-          shadows
-          dpr={[1, 2]}
+          gl={{ antialias: !isMobile, alpha: false, powerPreference: 'high-performance' }}
+          shadows={!isMobile}
+          dpr={isMobile ? 1 : [1, 2]}
         >
           <color attach="background" args={['#000008']} />
 
@@ -24,8 +26,8 @@ function App() {
             position={[20, 5, 10]}
             intensity={1.8}
             color="#fff8e8"
-            castShadow
-            shadow-mapSize={[2048, 2048]}
+            castShadow={!isMobile}
+            shadow-mapSize={isMobile ? [512, 512] : [2048, 2048]}
           />
 
           {/* 5페이지 스크롤 컨트롤 */}
@@ -39,15 +41,17 @@ function App() {
             </Scroll>
           </ScrollControls>
 
-          {/* 우주 분위기: Bloom 강화 + Vignette */}
-          <EffectComposer>
-            <Bloom
-              intensity={1.2}
-              luminanceThreshold={0.4}
-              luminanceSmoothing={0.85}
-            />
-            <Vignette offset={0.3} darkness={0.8} />
-          </EffectComposer>
+          {/* 우주 분위기: 모바일에서는 postprocessing 생략 */}
+          {!isMobile && (
+            <EffectComposer>
+              <Bloom
+                intensity={1.2}
+                luminanceThreshold={0.4}
+                luminanceSmoothing={0.85}
+              />
+              <Vignette offset={0.3} darkness={0.8} />
+            </EffectComposer>
+          )}
         </Canvas>
       </Suspense>
     </div>
