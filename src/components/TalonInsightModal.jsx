@@ -48,7 +48,7 @@ const Section1 = () => (
       <h3 className="text-lg font-bold text-orange-300 mb-4">서비스 소개</h3>
       <p className="text-base text-gray-400 leading-relaxed">
         바이브코딩 시대에 맞춰 1인 개발자, 창업가, 바이브코더가 경쟁 앱을 조사할 때 겪는 번거로움을 없애기 위해 만든 AI 기반 시장 분석 플랫폼이다.
-        앱스토어/플레이스토어 URL을 입력하면 AI가 등록 정보와 리뷰를 분석하여
+        앱 이름을 검색하면 플레이스토어/앱스토어의 등록 정보와 리뷰를 분석하여
         시장 정의, 핵심 가치, 미해결 문제, 전략 제안까지 자동으로 리포트를 생성한다.
       </p>
     </div>

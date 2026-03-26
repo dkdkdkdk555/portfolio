@@ -381,9 +381,9 @@ export const Overlay = () => {
                     <h3 className="font-black text-lg text-amber-300">{c.company}</h3>
                     <span className="text-amber-600 text-xs">{expandedCareers.has(i) ? '▲' : '▼'}</span>
                   </div>
-                  <p className="text-xs text-amber-700 font-mono mb-1">{c.companyEn}</p>
+                  <p className="text-sm text-amber-700 font-mono mb-1">{c.companyEn}</p>
                   <p className="text-sm text-amber-200 font-semibold mb-1">{c.role}</p>
-                  <p className="text-xs text-amber-700 font-mono mb-3">
+                  <p className="text-sm text-amber-700 font-mono mb-3">
                     {c.period}{c.duration ? ` · ${c.duration}` : ''}
                   </p>
 
@@ -391,7 +391,7 @@ export const Overlay = () => {
                   {!expandedCareers.has(i) && (
                     <ul className="space-y-1 mb-1">
                       {c.projects.map((p, j) => (
-                        <li key={j} className="text-xs text-gray-500">· {p.name}</li>
+                        <li key={j} className="text-sm text-gray-500">· {p.name}</li>
                       ))}
                     </ul>
                   )}
@@ -405,7 +405,7 @@ export const Overlay = () => {
                           {p.items && (
                             <ul className="space-y-1 pl-3">
                               {p.items.map((item, k) => (
-                                <li key={k} className="text-xs text-gray-400 leading-relaxed whitespace-pre-line">- {item}</li>
+                                <li key={k} className="text-sm text-gray-400 leading-relaxed whitespace-pre-line">- {item}</li>
                               ))}
                             </ul>
                           )}
@@ -416,7 +416,7 @@ export const Overlay = () => {
                                   <p className="text-xs font-semibold text-amber-700 mb-1">[{sg.label}]</p>
                                   <ul className="space-y-1 pl-3">
                                     {sg.items.map((item, l) => (
-                                      <li key={l} className="text-xs text-gray-400 leading-relaxed whitespace-pre-line">- {item}</li>
+                                      <li key={l} className="text-sm text-gray-400 leading-relaxed whitespace-pre-line">- {item}</li>
                                     ))}
                                   </ul>
                                 </div>
