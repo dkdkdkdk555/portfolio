@@ -186,6 +186,7 @@ const DATA = {
 
 export const Overlay = () => {
   const [showContact, setShowContact] = useState(false)
+  const [showAbout, setShowAbout] = useState(false)
   const [imageModal, setImageModal] = useState(null)
   const [expandedCareers, setExpandedCareers] = useState(new Set())
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -253,12 +254,12 @@ export const Overlay = () => {
             {DATA.tagline}
           </p>
           <div className="flex flex-wrap gap-4">
-            {/* <a
-              href="#"
+            <button
+              onClick={() => setShowAbout(true)}
               className="px-6 md:px-8 py-3 bg-blue-600 hover:bg-blue-500 rounded-full text-sm font-semibold transition-all duration-300 tracking-wider"
             >
               자기소개
-            </a> */}
+            </button>
             <button
               onClick={() => setShowContact(true)}
               className="px-6 md:px-8 py-3 border border-blue-600 hover:border-blue-400 rounded-full text-sm font-semibold transition-all duration-300 tracking-wider text-blue-400"
@@ -520,6 +521,56 @@ export const Overlay = () => {
             </svg>
           )}
         </button>,
+        document.body
+      )}
+
+      {/* ─── About Modal ─── */}
+      {showAbout && createPortal(
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+          onClick={() => setShowAbout(false)}
+        >
+          <div
+            className="bg-white/5 backdrop-blur-md border border-blue-600/50 rounded-3xl p-8 max-w-2xl w-full mx-4 shadow-2xl pointer-events-auto max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-blue-400 text-xs tracking-[0.3em] uppercase mb-6 opacity-80">✦ About Me</p>
+            <div className="space-y-6 text-sm text-gray-300 leading-relaxed">
+
+              <div>
+                <h3 className="text-white font-bold text-base mb-2">기술적 성장과정: 백엔드에서 출발해 제품 전체를 만드는 개발자로</h3>
+                <p>저의 기술적 성장은 Java와 Spring Boot 기반의 백엔드 개발에서 시작되었습니다. 로지스밸리에서 물류 시스템(OMS, TMS)을 개발하며 주문 관리부터 배송 배차, 기사용 모바일 앱까지 풀스택으로 담당했습니다. MyBatis를 주로 사용하던 환경에서는 복잡한 SQL 쿼리를 직접 다루며 데이터베이스에 대한 이해를 높였고, 주소 정제 API 고도화로 해외 주문 배송 오류를 줄이고, 배송기사 IP 추적 기능을 구현해 배송사 부정행위를 방지하며 비용을 절감하는 등 비즈니스에 실질적으로 기여하는 개발을 해왔습니다. 디지탈쉽에서 JPA와 QueryDSL을 사용할 때는 이중 쿼리가 실행되지 않도록 엔티티 간 연관관계를 최적화하는 과정에 몰입했습니다. 외부 네트워크가 차단된 군부대 폐쇄망 환경에서 Java Spring 기반 시스템의 서버 구축 전 과정을 주도하고 운영하며, 온프레미스 환경에서의 운영 경험도 쌓았습니다.</p>
+                <p className="mt-3">한편, 전 항상 앱과 같은 완성된 형태의 제품을 만드는데 관심이 있었습니다. 그래서 다이어트 앱 헬스티어를 1인으로 기획부터 개발, 배포, 운영까지 도전했습니다. Flutter를 채택한 이유는 명확했습니다. 리소스가 한정된 1인 개발 환경에서 양대 플랫폼에 동시 배포할 수 있고, 자체 VM에서 네이티브 기계어로 직접 구동되어 높은 성능을 보장하기 때문이었습니다. 코드의 가독성과 상태 관리의 효율성을 위해 Riverpod을 도입하고, go_router로 딥링크 및 URL 기반 페이지 라우팅을 적용하는 등 유지보수가 용이한 구조를 직접 설계했습니다. 백엔드는 Spring Boot로 API 서버를 구축했고, 인프라는 GCP에서 프록시 서버와 애플리케이션 서버를 분리한 이중 인스턴스 구조를 설계했습니다. 파일 업로드 시에는 서버에서 인증키만 발급하고 클라이언트에서 S3로 직접 업로드하게 하여 서버 부하를 줄였으며, 민감한 체성분·식단 데이터는 로컬 DB에만 보관하고 기기 변경 시 Redis 임시 업로드 후 24시간 내 폐기하는 방식으로 보안과 편의성의 균형을 잡았습니다. 9개월에 걸쳐 코드 에이전트의 도움 없이 개발하고 앱스토어와 플레이스토어 양대 마켓에 배포를 완료했습니다.</p>
+                <p className="mt-3">이어서 시장조사 서비스 TalonInsight를 개발하며 수익을 목표로 한 글로벌 서비스 운영도 경험했습니다. PayPal과 Paddle 결제 API를 연동하고, 설계 단계부터 사용자 경험 수집용 DB 테이블과 Google Analytics를 연동해 사용자가 어디서 멈추고 어떤 기능을 자주 쓰는지 분석할 수 있는 구조를 만들었습니다. 이 과정에서 기능을 만드는 것보다 사용자 데이터를 어떻게 대하느냐가 서비스의 성패를 가른다는 것을 배웠습니다. 대학 시절 만든 폴리텍 학식 앱이 3년간 MAU 300명 이상을 기록하며 실행의 가치를 알려줬다면, 헬스티어와 TalonInsight는 서비스를 만드는 것과 운영하는 것은 완전히 다른 영역이라는 현실을 가르쳐준 프로젝트였습니다.</p>
+              </div>
+
+              <div className="border-t border-blue-900/40 pt-6">
+                <h3 className="text-white font-bold text-base mb-2">핵심역량: 끝까지 추적하는 집요함과 사용자 중심의 문제 해결</h3>
+                <p>저의 핵심역량은 두 가지로 요약됩니다. 첫째, 복잡한 데이터 흐름을 끝까지 추적하는 집요함입니다. 물류와 의료 도메인처럼 테이블 간 연관관계가 방대하고 복잡한 시스템을 다루면서, 데이터 흐름을 피로해하지 않고 끝까지 파악하는 태도를 체화했습니다. 로지스밸리에서 배송 기사들이 사진을 찍고도 완료 처리를 잊어 데이터가 유실되는 문제를 발견했을 때, 주의를 주는 대신 앱 내부 임시 저장소를 활용한 백업 기능을 제안해 근본적으로 해결한 것이 대표적인 사례입니다. 문제의 원인을 사람의 실수로 돌리지 않고, 시스템으로 해결하는 것이 저의 접근 방식입니다.</p>
+                <p className="mt-3">둘째, 데이터 기반의 의사결정 태도입니다. 헬스티어 출시 직후 《진화된 마케팅: 그로스 해킹》을 탐독하며 배운 것은, 부정적 피드백이든 긍정적 피드백이든 그것은 감정이 아니라 객관적 데이터라는 관점이었습니다. 출시 후 길거리에서 테스터 5명을 직접 모집해 인터뷰하고 피드백을 앱 업데이트에 반영한 경험, TalonInsight에서 설계 단계부터 데이터 수집 구조를 설계한 경험은, 어떤 서비스를 만들더라도 감이 아닌 근거로 의사결정하는 습관으로 이어지고 있습니다. 또한 디지탈쉽에서 누군가의 실수로 초기화된 사내 네트워크를 밤을 새워 복구했던 경험처럼, 자신의 업무 범위가 아니더라도 서비스와 연관된 문제라면 끝까지 책임지는 태도를 가지고 있습니다.</p>
+              </div>
+
+              <div className="border-t border-blue-900/40 pt-6">
+                <h3 className="text-white font-bold text-base mb-2">관심사: 생산성을 극대화하는 기술에 대한 탐구</h3>
+                <p>저는 "같은 시간에 더 좋은 결과를 만드는 방법"에 대한 탐구를 멈추지 않는 개발자입니다. 과거 9개월 동안 전통적인 방식으로 앱을 개발하며 느꼈던 한계가 이 관심의 출발점이었습니다.</p>
+                <p className="mt-3">현재 n8n 기반의 워크플로우 자동화 파이프라인을 구축하여 반복적인 업무를 자동화하는 실험을 진행하고 있습니다. 또한 Code Agent를 활용한 개발 생산성 증대 방안도 꾸준히 탐구하고 있습니다. 단순히 AI 도구를 맹목적으로 사용하는 것이 아니라, 그 원리를 이해하고 적절히 활용하기 위해 RAG(Retrieval-Augmented Generation) 파이프라인을 직접 구축하는 학습을 병행하고 있습니다. Python 환경에서 텍스트 데이터를 임베딩하고 ChromaDB에 벡터로 저장한 뒤, Ollama를 활용한 로컬 LLM과 연동하여 질의응답 시스템을 만드는 과정을 학습했습니다. 나아가 Neo4j 그래프 데이터베이스를 활용해 데이터 간의 관계를 시각화하고 PageRank나 Louvain 커뮤니티 탐지 같은 GDS 알고리즘을 적용해 보는 학습도 진행했습니다. 아직은 기본 중의 기본만 알게 되었지만 올해 데이터 아키텍처 준전문가(DAsP) 와 내년에는 DAP(전문가) 자격증 취득을 목표하고 있습니다.</p>
+                <p className="mt-3">이러한 탐구의 궁극적인 목표는 AI 도구를 단순히 의존하는 개발자가 아니라, 도구를 이해하고 지휘하여 비즈니스 가치를 창출하는 빌더가 되는 것입니다. 이 과정에서 얻은 지식과 노하우는 팀 가이드라인 안에서 적극적으로 공유하여, 동료들과 함께 팀 전체의 생산성을 높이는 데 기여하겠습니다.</p>
+              </div>
+
+              <div className="border-t border-blue-900/40 pt-6">
+                <h3 className="text-white font-bold text-base mb-2">성격의 장점</h3>
+                <p>제 성격의 장점은 높은 사교성입니다. 저는 대부분의 사람들과 친하게 지낼 수 있습니다. 먼저 말을 걸며 다가가는 것도 어려워하지 않고 여러 대화로 친분을 쌓는 것도 능히 해냅니다. 이러한 저의 장점은 업무에서도 긍정적으로 작용하곤 했습니다. 팀의 기술적인 역량도 중요하지만, 서로 친밀하고 온화한 팀 내 분위기는 팀의 화합을 높이고 즐겁고 친화적인 근무환경을 조성하여 장기적으로 근무하는 데 도움이 됩니다. 항상 대화를 시도하고 새로운 구성원 또는 잘 어울리지 못하는 구성원의 융화를 돕는 역할을 자처해왔습니다. 그로 인해 전 직장에서도 제가 들어온 이후로 사원들 간 소통이 많아졌다고 피드백을 받았습니다.</p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowAbout(false)}
+              className="mt-8 px-8 py-2.5 border border-gray-600 hover:border-blue-400 rounded-full text-sm text-gray-400 hover:text-blue-400 transition-all duration-300"
+            >
+              닫기
+            </button>
+          </div>
+        </div>,
         document.body
       )}
 
