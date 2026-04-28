@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>박욱현 이력서</title>
+  <style>
+    /* ── 기본 설정 ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+      font-size: 9pt;
+      color: #1a1a1a;
+      background: #f4f4f4;
+      line-height: 1.5;
+    }
+
+    a { color: #1a56db; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── 페이지 레이아웃 ── */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 10mm auto;
+      background: #fff;
+      padding: 14mm 14mm 14mm 14mm;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.12);
+    }
+
+    /* ── 헤더 ── */
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 2.5px solid #1a1a1a;
+      margin-bottom: 14px;
+    }
+
+    .header-left h1 {
+      font-size: 26pt;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #111;
+      line-height: 1;
+    }
+
+    .header-left .tagline {
+      margin-top: 5px;
+      font-size: 9.5pt;
+      color: #555;
+      font-weight: 400;
+    }
+
+    .header-right {
+      text-align: right;
+      font-size: 8.5pt;
+      color: #444;
+      line-height: 1.7;
+    }
+
+    .header-right a { color: #1a56db; }
+
+    /* ── 섹션 공통 ── */
+    .section { margin-bottom: 16px; }
+
+    .section-title {
+      font-size: 10.5pt;
+      font-weight: 800;
+      color: #111;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+
+    /* ── 기술 스택 (Skills) ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px 14px;
+    }
+
+    .skill-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .skill-label {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .skill-value {
+      font-size: 8.5pt;
+      color: #222;
+    }
+
+    /* ── 경력 ── */
+    .career-item {
+      margin-bottom: 12px;
+    }
+
+    .career-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+
+    .career-company {
+      font-size: 10.5pt;
+      font-weight: 800;
+      color: #111;
+    }
+
+    .career-period {
+      font-size: 8pt;
+      color: #666;
+      white-space: nowrap;
+    }
+
+    .career-meta {
+      font-size: 8.5pt;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    .career-projects { padding-left: 2px; }
+
+    .project-block { margin-bottom: 7px; }
+
+    .project-name {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 2px;
+    }
+
+    .project-items {
+      padding-left: 12px;
+      list-style: none;
+    }
+
+    .project-items li {
+      font-size: 8pt;
+      color: #444;
+      line-height: 1.55;
+      padding-left: 8px;
+      position: relative;
+    }
+
+    .project-items li::before {
+      content: "–";
+      position: absolute;
+      left: 0;
+      color: #aaa;
+    }
+
+    .sub-group { margin-top: 3px; }
+
+    .sub-label {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #888;
+      margin-bottom: 1px;
+      padding-left: 12px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 5px;
+    }
+
+    .tag {
+      font-size: 7pt;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: #f0f4ff;
+      color: #2a4a9a;
+      border: 0.5px solid #c5d4f5;
+      font-weight: 600;
+    }
+
+    /* ── 개인 프로젝트 ── */
+    .project-card {
+      margin-bottom: 12px;
+      padding-left: 2px;
+    }
+
+    .project-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+
+    .project-card-title {
+      font-size: 10.5pt;
+      font-weight: 800;
+      color: #111;
+    }
+
+    .project-card-frame {
+      font-size: 8pt;
+      color: #888;
+      font-style: italic;
+    }
+
+    .project-card-desc {
+      font-size: 8.5pt;
+      color: #444;
+      margin-bottom: 4px;
+      line-height: 1.55;
+    }
+
+    .project-detail-grid {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 2px 6px;
+      font-size: 8pt;
+    }
+
+    .detail-key {
+      font-weight: 700;
+      color: #777;
+      text-align: right;
+    }
+
+    .detail-val { color: #333; }
+
+    /* ── 외주 (Works) ── */
+    .works-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+
+    .works-table th {
+      background: #f7f7f7;
+      font-weight: 700;
+      font-size: 7.5pt;
+      color: #555;
+      text-align: left;
+      padding: 4px 7px;
+      border-top: 1px solid #ddd;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .works-table td {
+      padding: 5px 7px;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: top;
+      color: #333;
+    }
+
+    .works-table tr:last-child td { border-bottom: none; }
+
+    /* ── 교육·자격 ── */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+    }
+
+    .edu-item {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .edu-icon { font-size: 11pt; line-height: 1.3; }
+
+    .edu-content { font-size: 8.5pt; }
+
+    .edu-title {
+      font-weight: 600;
+      color: #222;
+      line-height: 1.4;
+    }
+
+    .edu-sub {
+      font-size: 7.5pt;
+      color: #888;
+    }
+
+    /* ── 인쇄 설정 ── */
+    @media print {
+      body { background: #fff; }
+      .page {
+        margin: 0;
+        padding: 12mm;
+        box-shadow: none;
+        width: 100%;
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      a { color: #1a1a1a; }
+    }
+
+    /* ── 구분선 ── */
+    .divider {
+      border: none;
+      border-top: 1px solid #ebebeb;
+      margin: 10px 0;
+    }
+
+    /* ── 인쇄 버튼 ── */
+    .print-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 9pt;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      z-index: 999;
+    }
+
+    .print-btn:hover { background: #333; }
+
+    @media print { .print-btn { display: none; } }
+
+    /* ── 2단 레이아웃 ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 20px;
+    }
+
+    .col-left, .col-right { min-width: 0; }
+
+    /* ── 인라인 링크 뱃지 ── */
+    .link-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .link-badge {
+      font-size: 7pt;
+      padding: 1px 7px;
+      border-radius: 3px;
+      background: #fff8f0;
+      color: #b84a00;
+      border: 0.5px solid #f5c49a;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨 PDF 저장</button>
+
+<div class="page">
+
+  <!-- ══ 헤더 ══ -->
+  <div class="header">
+    <div class="header-left">
+      <h1>박욱현</h1>
+      <div class="tagline">풀스택 개발자 · 4년+ 경력 · 앱·웹·백엔드 전 영역 경험</div>
+    </div>
+    <div class="header-right">
+      <div>📧 <a href="mailto:ukdroidisgood@gmail.com">ukdroidisgood@gmail.com</a></div>
+      <div>🐙 <a href="https://github.com/dkdkdkdk555" target="_blank">github.com/dkdkdkdk555</a></div>
+    </div>
+  </div>
+
+  <!-- ══ 기술 스택 ══ -->
+  <div class="section">
+    <div class="section-title">Skills</div>
+    <div class="skills-grid">
+      <div class="skill-item">
+        <span class="skill-label">Language</span>
+        <span class="skill-value">Java · Kotlin · Dart · TypeScript · JavaScript · Python</span>
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">Backend</span>
+        <span class="skill-value">Spring Boot · Spring MVC · JPA · Querydsl · Mybatis · Node.js · Flask · Cloudflare Workers</span>
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">Frontend / Mobile</span>
+        <span class="skill-value">Flutter · Android (Kotlin) · HTML/CSS/JS · Thymeleaf · JSP · Ext.js</span>
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">Database</span>
+        <span class="skill-value">MySQL · PostgreSQL · Oracle DB · Cloudflare D1 (SQLite)</span>
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">DevOps / Cloud</span>
+        <span class="skill-value">AWS (EC2 · S3 · RDS) · Cloudflare Pages/KV · Docker (기초)</span>
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">기타</span>
+        <span class="skill-value">n8n · Claude Code · Google OAuth · JWT · FCM · Naver Map API · ckEditor5</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 경력 ══ -->
+  <div class="section">
+    <div class="section-title">Experience</div>
+
+    <!-- 디지탈쉽 -->
+    <div class="career-item">
+      <div class="career-header">
+        <span class="career-company">디지탈쉽 (Digital Ship)</span>
+        <span class="career-period">2024.05 – 2025.12 · 1년 7개월</span>
+      </div>
+      <div class="career-meta">풀스택 개발</div>
+      <div class="career-projects">
+        <div class="project-block">
+          <div class="project-name">군부대 행정업무 체계 시스템 개발 및 유지보수</div>
+          <ul class="project-items">
+            <li>게시판 개발</li>
+            <li>ckEditor5로의 버전업 및 공통모듈 개발</li>
+            <li>스케줄러 개발을 통한 조직 및 사용자 정보 연동</li>
+          </ul>
+        </div>
+        <div class="project-block">
+          <div class="project-name">사내 인트라넷 홈페이지 유지보수</div>
+          <ul class="project-items">
+            <li>Google 캘린더 연동하여 공휴일 표시</li>
+            <li>휴가관리·주간업무보고 기능 개선</li>
+            <li>Let's Encrypt SSL 적용</li>
+            <li>DB 자동복구 워크플로우 구축</li>
+          </ul>
+        </div>
+        <div class="project-block">
+          <div class="project-name">D.SmartExtractAI 신규 개발 참여</div>
+          <ul class="project-items">
+            <li>OCR 툴이 운영되는 홈페이지 개발</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag">Java</span><span class="tag">Spring</span><span class="tag">JSP</span>
+        <span class="tag">Oracle DB</span><span class="tag">Mybatis</span><span class="tag">ckEditor5</span>
+        <span class="tag">Flask</span><span class="tag">Python</span>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- 메가브릿지 -->
+    <div class="career-item">
+      <div class="career-header">
+        <span class="career-company">메가브릿지 (MegaBridge)</span>
+        <span class="career-period">2023.08 – 2024.01 · 6개월</span>
+      </div>
+      <div class="career-meta">백엔드 및 앱 개발</div>
+      <div class="career-projects">
+        <div class="project-block">
+          <div class="project-name">병원 연구기관 사이트 유지보수</div>
+          <ul class="project-items">
+            <li>게시판 수정 및 API 개발</li>
+          </ul>
+        </div>
+        <div class="project-block">
+          <div class="project-name">원격진료 앱 유지보수</div>
+          <ul class="project-items">
+            <li>Ant Media Android SDK 모듈 연동 → 실시간 화상회의 기능 구현</li>
+            <li>Suprema 지문인식기 모듈 연동 → 지문인식 로그인 기능 개발</li>
+            <li>서버 API 연동</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag">Thymeleaf</span><span class="tag">Spring Boot</span><span class="tag">JPA</span>
+        <span class="tag">Querydsl</span><span class="tag">PostgreSQL</span><span class="tag">Android</span>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- 로지스밸리 -->
+    <div class="career-item">
+      <div class="career-header">
+        <span class="career-company">로지스밸리 (LogisValley)</span>
+        <span class="career-period">2021.07 – 2022.11 · 1년 5개월</span>
+      </div>
+      <div class="career-meta">풀스택 개발</div>
+      <div class="career-projects">
+        <div class="project-block">
+          <div class="project-name">OMS (주문관리 시스템) 유지보수</div>
+          <ul class="project-items">
+            <li>시스템 고도화</li>
+            <li>주소 번역·정제 API를 통한 주소 정제 기능 개선</li>
+          </ul>
+        </div>
+        <div class="project-block">
+          <div class="project-name">TMS (배송배차 시스템) 신규 개발 및 유지보수</div>
+          <ul class="project-items">
+            <li>기사별 상차~배송완료 IP 추적 기능 개발</li>
+            <li>데카르트 엔진을 통한 배송지 순서 최적화 기능 개발</li>
+            <li>배송기사 간 주문이관 기능 개발</li>
+          </ul>
+        </div>
+        <div class="project-block">
+          <div class="project-name">TMS 모바일 (WebApp · Android/Kotlin) 개발 및 유지보수</div>
+          <div class="sub-group">
+            <div class="sub-label">기사앱</div>
+            <ul class="project-items">
+              <li>네이버 지도 API를 통한 실시간 위치 및 배송지 표시</li>
+              <li>네비게이션앱 연동 (티맵, 카카오맵, 카카오네비)</li>
+              <li>배송완료 사진 앱 내부저장소 자동 업로드 기능</li>
+            </ul>
+          </div>
+          <div class="sub-group">
+            <div class="sub-label">관리자앱</div>
+            <ul class="project-items">
+              <li>FCM을 통한 푸시알림 기능 개발</li>
+              <li>배송차량 운행 관제 기능 개발</li>
+              <li>고객사앱 단독 개발 (주문 인입·확정·취소 기능)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="project-block">
+          <div class="project-name">WMS (창고관리 시스템) 신규 개발</div>
+          <ul class="project-items">
+            <li>Ext.js (Sencha)를 활용한 화면 개발</li>
+            <li>작업지시 단위별 출고조회 화면 개발</li>
+          </ul>
+        </div>
+        <div class="project-block">
+          <div class="project-name">기타</div>
+          <ul class="project-items">
+            <li>Node.js를 활용한 외부 인터페이스 유지보수</li>
+            <li>출력물 개발 및 관리 (Oz Report Designer, Oz Query Designer)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag">Java</span><span class="tag">Spring</span><span class="tag">Android</span>
+        <span class="tag">Kotlin</span><span class="tag">Naver Map API</span><span class="tag">FCM</span>
+        <span class="tag">Node.js</span><span class="tag">Ext.js</span><span class="tag">Oz Report</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 개인 프로젝트 ══ -->
+  <div class="section">
+    <div class="section-title">Projects</div>
+
+    <!-- TalonInsight -->
+    <div class="project-card">
+      <div class="project-card-header">
+        <span class="project-card-title">TalonInsight</span>
+        <span class="project-card-frame">더 나은 제품 개발자로</span>
+      </div>
+      <div class="project-card-desc">
+        바이브코딩 시대에 맞춰 1인 개발자·창업가가 경쟁 앱을 조사할 때 겪는 번거로움을 없애기 위해 만든 AI 기반 시장 분석 플랫폼.
+        앱 이름을 검색하면 플레이스토어/앱스토어의 등록정보와 리뷰를 분석해 TAM/SAM 시장 정의, 핵심 가치, 미해결 문제, 전략 제안까지 자동 리포트를 생성한다.
+      </div>
+      <div class="project-detail-grid">
+        <span class="detail-key">Stack</span>
+        <span class="detail-val">HTML/CSS/JS · TypeScript · Cloudflare Workers · D1 (SQLite) · KV · xAI Grok API · Google OAuth · PayPal · Paddle</span>
+        <span class="detail-key">제작 도구</span>
+        <span class="detail-val">Claude Code · TaskMaster · Stitch</span>
+        <span class="detail-key">핵심 기능</span>
+        <span class="detail-val">단일/그룹 앱 분석 · SSE 병렬 스트리밍 · 7일 캐시 · 크레딧 결제 시스템 · 한/영 다국어</span>
+      </div>
+      <div class="link-badges">
+        <a class="link-badge" href="https://taloninsight.com" target="_blank">🌐 taloninsight.com</a>
+        <a class="link-badge" href="https://github.com/dkdkdkdk555/analyze_frontend" target="_blank">GitHub Frontend</a>
+        <a class="link-badge" href="https://github.com/dkdkdkdk555/analyze_backend" target="_blank">GitHub Backend</a>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- 헬스티어 -->
+    <div class="project-card">
+      <div class="project-card-header">
+        <span class="project-card-title">헬스티어 (HealthTier)</span>
+        <span class="project-card-frame">풀스택 시스템 구축 경험</span>
+      </div>
+      <div class="project-card-desc">
+        식단·체중 관리 현황을 한눈에 파악하고 동기부여형 커뮤니티를 제공하는 다이어트 앱.
+        Flutter 풀스택, Spring Boot 백엔드, AWS 인프라를 1인 개발로 구축하여 앱스토어·플레이스토어 정식 출시.
+      </div>
+      <div class="project-detail-grid">
+        <span class="detail-key">Stack</span>
+        <span class="detail-val">Flutter · Riverpod · go_router · Dio · Spring Boot · JPA · Querydsl · AWS (EC2·S3·RDS) · Google OAuth · JWT</span>
+        <span class="detail-key">주요 성과</span>
+        <span class="detail-val">Presigned URL 방식으로 이미지 업로드 구조 개선 (서버 메모리 부담 해소) · AOP 기반 JWT 인증 모듈 구현 · SSE 피드 구독 · AI 식단 분석 기능</span>
+      </div>
+      <div class="link-badges">
+        <a class="link-badge" href="https://apps.apple.com/app/id6753325210" target="_blank">App Store</a>
+        <a class="link-badge" href="https://play.google.com/store/apps/details?id=com.health.tier" target="_blank">Play Store</a>
+        <a class="link-badge" href="https://health-tier.com" target="_blank">🌐 health-tier.com</a>
+        <a class="link-badge" href="https://github.com/dkdkdkdk555/health_tier" target="_blank">GitHub Flutter</a>
+        <a class="link-badge" href="https://github.com/dkdkdkdk555/cmusr-api" target="_blank">GitHub Spring</a>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- n8n 개발 자동화 워크플로우 -->
+    <div class="project-card">
+      <div class="project-card-header">
+        <span class="project-card-title">n8n 개발 자동화 워크플로우</span>
+        <span class="project-card-frame">개발 생산성의 향상</span>
+      </div>
+      <div class="project-card-desc">
+        아이디어만 입력하면 자동으로 PRD 생성 → 설계 → 디자인 → MVP 완성까지 한 번에 처리하는 AI 에이전트 파이프라인.
+        전통적 방식으로 7개월 이상 걸리던 MVP를 2시간 이내로 단축.
+      </div>
+      <div class="project-detail-grid">
+        <span class="detail-key">구성 도구</span>
+        <span class="detail-val">n8n (Orchestrator) · Claude Code (Main Coding Agent) · Ollama (로컬 LLM) · Stitch (디자인) · Taskmaster (작업관리)</span>
+        <span class="detail-key">핵심 구현</span>
+        <span class="detail-val">정형화된 PRD 템플릿 · Human-in-the-Loop (Discord 알림) · Simple Memory 맥락 보존 · MCP 연동 전문화</span>
+        <span class="detail-key">예시 산출물</span>
+        <span class="detail-val">WEME — 위치 기반 즉석 길거리 소개팅 앱 (프로토타입 2시간 완성)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 외주 · 프리랜서 ══ -->
+  <div class="section">
+    <div class="section-title">Freelance / Works</div>
+    <table class="works-table">
+      <thead>
+        <tr>
+          <th style="width:32%">프로젝트</th>
+          <th style="width:38%">내용</th>
+          <th style="width:15%">기간</th>
+          <th style="width:15%">사용 기술</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>한국콜마 PLANIT147</strong><br>웹페이지 유지보수</td>
+          <td>상품등록 페이지, 관리자 페이지 > 상품관리 기능, 공지 팝업 설정 기능 수정 및 개선</td>
+          <td>2024.06 – 2024.09</td>
+          <td><span class="tag">Thymeleaf</span> <span class="tag">Spring Boot</span> <span class="tag">JPA</span> <span class="tag">Querydsl</span></td>
+        </tr>
+        <tr>
+          <td><strong>비케어 건강검진 서비스</strong><br>관리자페이지 신규 개발</td>
+          <td>검진예약목록·신청서 등 기존 .asp 레거시 시스템을 Java/Spring으로 재개발</td>
+          <td>2024.06 – 2024.08</td>
+          <td><span class="tag">Java</span> <span class="tag">Spring</span> <span class="tag">Mybatis</span></td>
+        </tr>
+        <tr>
+          <td><strong>코인지갑 출금 API</strong> 개발</td>
+          <td>Crypto APIs 라이브러리를 이용한 개인 맞춤형 코인지갑 API 개발</td>
+          <td>2024.05</td>
+          <td><span class="tag">Java</span> <span class="tag">Spring</span></td>
+        </tr>
+        <tr>
+          <td><strong>기상청 API 연동</strong><br>Power BI 뷰 개발</td>
+          <td>기상청 API 연동 · 의뢰인이 지역별 기후를 Power BI로 브리핑할 수 있도록 개발 및 사용 안내</td>
+          <td>2025.02</td>
+          <td><span class="tag">HTML</span> <span class="tag">JavaScript</span> <span class="tag">Power BI</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══ 교육 · 자격 ══ -->
+  <div class="section">
+    <div class="section-title">Education &amp; Certifications</div>
+    <div class="edu-grid">
+      <div class="edu-item">
+        <span class="edu-icon">🎓</span>
+        <div class="edu-content">
+          <div class="edu-title">한국폴리텍Ⅳ대학 홍성캠퍼스 자동화시스템과</div>
+          <div class="edu-sub">2015.03 – 2020.02</div>
+        </div>
+      </div>
+      <div class="edu-item">
+        <span class="edu-icon">🏆</span>
+        <div class="edu-content">
+          <div class="edu-title">생산자동화 산업기사 취득</div>
+          <div class="edu-sub">2019.08.16</div>
+        </div>
+      </div>
+      <div class="edu-item">
+        <span class="edu-icon">💻</span>
+        <div class="edu-content">
+          <div class="edu-title">에이콘 아카데미 강남 자바 서버 개발자 과정 수료</div>
+          <div class="edu-sub">2020.10 – 2021.03</div>
+        </div>
+      </div>
+      <div class="edu-item">
+        <span class="edu-icon">☁️</span>
+        <div class="edu-content">
+          <div class="edu-title">AWS Cloud Practitioner Certification</div>
+          <div class="edu-sub">유효기간 ~2027.08</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+</body>
+</html>
